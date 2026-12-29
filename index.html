@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>문경 중·고등 영어 기출 분석 &amp; 변형문제 생성기</title>
+  <title>Seattle English Academy · 내신변형 기출 분석 &amp; 변형문제 생성기</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -23,24 +23,13 @@
     };
   </script>
   <style>
-    /* 커스텀 스크롤바 및 부드러운 전환 */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.55);
-    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
     .dropzone-active {
       border-color: #38bdf8 !important;
-      background-color: rgba(56, 189, 248, 0.1) !important;
+      background-color: rgba(56, 189, 248, 0.12) !important;
       transform: scale(1.005);
     }
   </style>
@@ -49,7 +38,6 @@
   <div id="app" class="min-h-screen flex flex-col">
     <!-- 상단 헤더 -->
     <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-900/90 backdrop-blur-md">
-      <!-- Seattle English Academy 최상단 배너 -->
       <div class="bg-gradient-to-r from-sky-950 via-indigo-950 to-slate-900 border-b border-sky-500/20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -99,7 +87,7 @@
       </div>
     </header>
 
-    <!-- 알림 메시지 박스 -->
+    <!-- 알림 토스트 -->
     <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-md w-full mx-4 sm:mx-0">
       <div id="toastCard" class="rounded-2xl px-4 py-3.5 shadow-2xl border backdrop-blur-md flex items-start justify-between gap-3 bg-slate-900/95 border-sky-500/40 text-slate-100">
         <p id="toastMessage" class="text-sm leading-relaxed"></p>
@@ -111,6 +99,51 @@
 
     <!-- 메인 콘텐츠 -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- [신규] SEA 포털 연동 공용 드롭박스 (시험지 접수함) -->
+      <section aria-label="SEA 포털 시험지 접수함" class="rounded-2xl bg-gradient-to-r from-indigo-950/90 via-slate-900 to-sky-950/90 border border-indigo-500/40 p-4 sm:p-5 space-y-3 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40">
+                SEA 포털 미러 연동
+              </span>
+              <h2 class="text-sm sm:text-base font-bold text-white">
+                시험지 접수함 (드롭박스) · jobId 자동 발급
+              </h2>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">
+              학교별 폴더를 찾지 말고 여기에 시험지·진도 파일을 올리면 <code class="text-sky-300 font-mono">jobId</code>가 발급되며, 포털(레오)과 실시간으로 공유됩니다.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="activeJobBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-700 text-sky-300 font-mono">
+              jobId: 대기 중
+            </span>
+            <button
+              id="syncMirrorBtn"
+              type="button"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition cursor-pointer"
+            >
+              미러 저장 확인
+            </button>
+          </div>
+        </div>
+        <div
+          id="portalDropboxZone"
+          tabindex="0"
+          role="button"
+          class="rounded-xl border-2 border-dashed border-indigo-400/50 hover:border-sky-400 bg-slate-950/50 px-4 py-3 text-center transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-2"
+        >
+          <input id="portalDropboxInput" type="file" accept="image/*,application/pdf,.pdf,video/*" multiple class="hidden" />
+          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="text-xs font-semibold text-indigo-200">
+            여기로 시험지·교재 사진 / PDF / 비디오를 한 번에 최대 15개 이상 드래그·업로드하면 즉시 접수(jobId 생성)됩니다
+          </span>
+        </div>
+      </section>
+
       <!-- 중등부 / 고등부 및 대상 학교 선택 섹션 -->
       <section aria-label="학교급 및 대상 학교 선택" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -122,31 +155,19 @@
               먼저 중등부 또는 고등부를 선택한 뒤, 각 학교 내신변형을 진행할 학교를 선택해 주세요.
             </p>
           </div>
-
-          <!-- 중등부 / 고등부 분류 탭 버튼 -->
-          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 self-start sm:self-auto" role="tablist" aria-label="중등부 고등부 분류">
-            <button
-              id="levelHighBtn"
-              type="button"
-              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-sky-500 text-slate-950 shadow"
-            >
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 self-start sm:self-auto" role="tablist">
+            <button id="levelHighBtn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-sky-500 text-slate-950 shadow">
               고등부 (4개교)
             </button>
-            <button
-              id="levelMiddleBtn"
-              type="button"
-              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white"
-            >
+            <button id="levelMiddleBtn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white">
               중등부 (3개교)
             </button>
           </div>
         </div>
-
         <div class="flex items-center justify-between border-t border-slate-800/80 pt-3">
           <span id="schoolLevelLabel" class="text-xs font-semibold text-sky-300">고등부 학교 목록</span>
           <span id="activeSchoolSummary" class="text-xs text-slate-400"></span>
         </div>
-
         <div id="schoolSelectorGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
       </section>
 
@@ -163,7 +184,7 @@
               </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-              시험지에 표기된 출제자 이름을 추출·표시합니다. 같은 출제자가 반복 출제하는 경우 배지로 구분하며 출제자별 필터링이 가능합니다.
+              시험지에 표기된 출제자 이름을 추출·표시합니다. 같은 출제자가 반복 출제하는 경우 배지로 구분합니다.
             </p>
           </div>
           <div class="flex items-center gap-2 flex-wrap" id="authorFilterChips"></div>
@@ -172,326 +193,172 @@
 
       <!-- 작업 모드 탭 -->
       <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 border-b border-slate-800 pb-4">
-        <button
-          id="tabAnalyzeBtn"
-          type="button"
-          class="flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20"
-        >
-          <span>① 2년치 기출 시험지 사진 분석 &amp; 축적</span>
+        <button id="tabAnalyzeBtn" type="button" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20">
+          <span>① 기출 시험지 누적 분석 (연도 무제한 · 10년치+)</span>
         </button>
-        <button
-          id="tabGenerateBtn"
-          type="button"
-          class="flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"
-        >
-          <span>② 시험진도 교재 사진 업로드 &amp; 변형문제 생성</span>
+        <button id="tabGenerateBtn" type="button" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          <span>② 자료 업로드 (교과서·보충·학평·프린트·기타) &amp; 변형문제 생성</span>
         </button>
       </div>
 
-      <!-- 탭 1: 기출 시험지 사진 드래그 업로드 & 경향 분석 -->
+      <!-- 탭 1: 기출 분석 -->
       <section id="panelAnalyze" class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- 좌측: 시험지 사진 드래그앤드롭 및 메타 정보 -->
           <div class="lg:col-span-5 rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 space-y-5">
             <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">
-                기출 시험지 사진 드래그 업로드
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                영어 시험지 사진(JPG, PNG, WEBP 등)을 끌어다 놓거나 선택하세요. 시험지 내 출제자 이름과 출제 패턴을 분석해 누적합니다.
-              </p>
+              <h3 class="text-base sm:text-lg font-bold text-white">기출 시험지 누적 업로드 (연도 제한 없음)</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">10년치 이상 사진·PDF·비디오를 한 번에 최대 15개 이상 올려 출제자 및 패턴을 누적합니다.</p>
             </div>
-
-            <!-- 시험 시기 & 출제자 입력(선택/자동보정) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label for="examPeriodSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                  시험 시기
-                </label>
-                <select
-                  id="examPeriodSelect"
-                  class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
-                >
-                  <option value="2026년 1학기 중간고사">2026년 1학기 중간고사 (올해)</option>
-                  <option value="2026년 1학기 기말고사">2026년 1학기 기말고사 (올해)</option>
-                  <option value="2026년 2학기 중간고사">2026년 2학기 중간고사 (올해)</option>
-                  <option value="2026년 2학기 기말고사">2026년 2학기 기말고사 (올해)</option>
-                  <option value="2025년 1학기 중간고사">2025년 1학기 중간고사</option>
-                  <option value="2025년 1학기 기말고사">2025년 1학기 기말고사</option>
-                  <option value="2025년 2학기 중간고사">2025년 2학기 중간고사</option>
-                  <option value="2025년 2학기 기말고사">2025년 2학기 기말고사</option>
-                  <option value="2024년 1학기 중간고사">2024년 1학기 중간고사</option>
-                  <option value="2024년 1학기 기말고사">2024년 1학기 기말고사</option>
-                  <option value="2024년 2학기 중간고사">2024년 2학기 중간고사</option>
-                  <option value="2024년 2학기 기말고사">2024년 2학기 기말고사</option>
+                <label for="examYearInput" class="block text-xs font-semibold text-slate-300 mb-1.5">학년도 (직접 입력)</label>
+                <input id="examYearInput" type="number" min="2000" max="2040" value="2026" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label for="examPeriodSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">학기 / 고사</label>
+                <select id="examPeriodSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500">
+                  <option value="1학기 중간고사">1학기 중간고사</option>
+                  <option value="1학기 기말고사">1학기 기말고사</option>
+                  <option value="2학기 중간고사">2학기 중간고사</option>
+                  <option value="2학기 기말고사">2학기 기말고사</option>
+                  <option value="모의고사·학평">모의고사·학평</option>
                 </select>
               </div>
-
               <div>
-                <label for="examAuthorInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                  출제자 이름 (자동 추출 · 직접 수정 가능)
-                </label>
-                <input
-                  id="examAuthorInput"
-                  type="text"
-                  placeholder="예: 김OO 선생님 (미입력 시 파일명/분석 추정)"
-                  class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500"
-                />
+                <label for="examAuthorInput" class="block text-xs font-semibold text-slate-300 mb-1.5">출제자 이름</label>
+                <input id="examAuthorInput" type="text" placeholder="예: 김OO 선생님" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
               </div>
             </div>
-
-            <!-- 드래그 앤 드롭 영역 -->
-            <div
-              id="examDropzone"
-              tabindex="0"
-              role="button"
-              aria-label="기출 시험지 사진 드래그 또는 클릭하여 업로드"
-              class="rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-950/60 p-6 sm:p-8 text-center transition cursor-pointer flex flex-col items-center justify-center gap-3 min-h-[220px]"
-            >
-              <input id="examFileInput" type="file" accept="image/*" multiple class="hidden" />
+            <div id="examDropzone" tabindex="0" role="button" class="rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-950/60 p-6 sm:p-8 text-center transition cursor-pointer flex flex-col items-center justify-center gap-3 min-h-[200px]">
+              <input id="examFileInput" type="file" accept="image/*,application/pdf,.pdf,video/*" multiple class="hidden" />
               <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
               </div>
-              <div>
-                <p class="text-sm font-semibold text-slate-200">
-                  시험지 사진을 이곳에 드래그하거나 클릭하세요
-                </p>
-                <p class="text-xs text-slate-400 mt-1">
-                  여러 장을 한 번에 올릴 수 있습니다 · 영어 시험지 전용
-                </p>
-              </div>
-              <span class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-medium text-sky-300 border border-slate-700">
-                사진 파일 선택
-              </span>
+              <p class="text-sm font-semibold text-slate-200">사진·PDF·비디오를 한 번에 최대 15개 이상 드래그하세요</p>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-medium text-sky-300 border border-slate-700">파일 다중 선택</span>
             </div>
-
-            <!-- 대기 중인 시험지 사진 미리보기 -->
             <div id="pendingExamQueue" class="space-y-2.5 hidden"></div>
-
-            <button
-              id="runExamAnalysisBtn"
-              type="button"
-              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              disabled
-            >
-              선택한 시험지 사진 분석 및 학교 DB에 축적
+            <button id="runExamAnalysisBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer disabled:opacity-40" disabled>
+              선택한 기출 자료 분석 및 학교 DB에 축적
             </button>
           </div>
 
-          <!-- 우측: 종합 출제 경향 리포트 & 축적된 시험지 목록 -->
           <div class="lg:col-span-7 space-y-6">
-            <!-- 학교 2년치 누적 출제 경향 요약 -->
             <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 space-y-4">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 id="trendReportTitle" class="text-base sm:text-lg font-bold text-white">
-                    문경여고 누적 출제 경향 리포트
-                  </h3>
-                  <p class="text-xs sm:text-sm text-slate-400">
-                    축적된 시험지 데이터를 바탕으로 문항 구성, 어법/어휘/서술형 비중 및 출제 스타일을 정리합니다.
-                  </p>
+                  <h3 id="trendReportTitle" class="text-base sm:text-lg font-bold text-white">문경여고 누적 출제 경향 리포트</h3>
+                  <p class="text-xs sm:text-sm text-slate-400">연도 제한 없이 누적된 기출 자료 기준으로 출제 경향을 정리합니다.</p>
                 </div>
-                <span id="analyzedCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                  누적 0회차
-                </span>
+                <span id="analyzedCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">누적 0회차</span>
               </div>
-
-              <div id="trendSummaryContent" class="space-y-4"></div>
+              <div id="trendSummaryContent" class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs sm:text-sm text-slate-300">
+                기출 시험지·PDF·비디오를 누적하면 출제자별 패턴과 영역별 비중이 여기에 표시됩니다.
+              </div>
             </div>
 
-            <!-- 축적된 시험지 기록 리스트 -->
             <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 space-y-4">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <h3 class="text-base font-bold text-white">
-                  축적된 기출 시험지 기록
-                </h3>
-                <span class="text-xs text-slate-400">
-                  출제자 이름을 클릭해 수정하거나 동일 출제자 여부를 확인할 수 있습니다.
-                </span>
+              <h3 class="text-base font-bold text-white">축적된 기출 기록</h3>
+              <div id="examRecordsList" class="space-y-2.5 text-xs sm:text-sm text-slate-400">
+                아직 누적된 기출 기록이 없습니다.
               </div>
-              <div id="examRecordsList" class="space-y-3"></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 탭 2: 시험진도 교재 사진 업로드 & 변형문제 생성 -->
+      <!-- 탭 2: 변형문제 생성 -->
       <section id="panelGenerate" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- 좌측: 시험진도 교재 사진 업로드 -->
           <div class="lg:col-span-5 rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 space-y-5">
             <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">
-                이번 시험진도 교재 사진 · 학력평가 PDF 업로드
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                교과서·부교재 사진이나 공통 학력평가(모의고사) PDF 파일을 올리면, 선택 학교의 누적 출제 경향 및 출제자 패턴에 맞춘 영어 변형문제를 생성합니다.
-              </p>
+              <h3 class="text-base sm:text-lg font-bold text-white">교과서 · 보충교재 · 학평 · 프린트 · 기타 업로드</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">사진, PDF, 비디오를 한 번에 최대 15개 이상 올려 학교 경향에 맞춘 변형문제를 생성합니다.</p>
             </div>
-
+            <!-- [신규] 자료 유형 선택 (5종) -->
+            <div>
+              <label for="materialCategorySelect" class="block text-xs font-semibold text-slate-300 mb-1.5">자료 유형</label>
+              <div id="materialCategoryChips" class="flex flex-wrap gap-1.5">
+                <button type="button" data-cat="교과서" class="mat-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-slate-950 border border-indigo-400 cursor-pointer">교과서</button>
+                <button type="button" data-cat="보충교재" class="mat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">보충교재</button>
+                <button type="button" data-cat="학력평가" class="mat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">학력평가</button>
+                <button type="button" data-cat="프린트" class="mat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">프린트</button>
+                <button type="button" data-cat="기타" class="mat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">기타</button>
+              </div>
+              <input id="materialCategorySelect" type="hidden" value="교과서" />
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="targetExamTermSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                  대상 시험 회차
-                </label>
-                <select
-                  id="targetExamTermSelect"
-                  class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
-                >
+                <label for="targetExamTermSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">대상 시험 회차</label>
+                <select id="targetExamTermSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500">
                   <option value="1학기 중간고사">1학기 중간고사</option>
                   <option value="1학기 기말고사">1학기 기말고사</option>
                   <option value="2학기 중간고사">2학기 중간고사</option>
                   <option value="2학기 기말고사">2학기 기말고사</option>
                 </select>
               </div>
-
               <div>
-                <label for="focusAuthorSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                  반영할 출제자 경향
-                </label>
-                <select
-                  id="focusAuthorSelect"
-                  class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
-                >
+                <label for="focusAuthorSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">반영할 출제자 경향</label>
+                <select id="focusAuthorSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500">
                   <option value="__ALL__">학교 전체 누적 경향 반영</option>
                 </select>
               </div>
             </div>
-
             <div>
-              <label for="variantCountSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                생성할 변형문제 수 (1 ~ 100문항 직접 입력 가능)
-              </label>
+              <label for="variantCountSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">생성할 변형문제 수 (1 ~ 100문항)</label>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input
-                  id="variantCountSelect"
-                  type="number"
-                  min="1"
-                  max="100"
-                  value="5"
-                  class="w-full sm:w-36 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-slate-100 focus:outline-none focus:border-sky-500"
-                />
+                <input id="variantCountSelect" type="number" min="1" max="100" value="5" class="w-full sm:w-28 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-slate-100 focus:outline-none focus:border-sky-500" />
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <button type="button" data-preset-count="5" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition cursor-pointer">5문항</button>
-                  <button type="button" data-preset-count="10" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition cursor-pointer">10문항</button>
-                  <button type="button" data-preset-count="25" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition cursor-pointer">25문항</button>
-                  <button type="button" data-preset-count="50" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition cursor-pointer">50문항</button>
-                  <button type="button" data-preset-count="100" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-sky-300 border border-slate-700 transition cursor-pointer">100문항</button>
+                  <button type="button" data-preset-count="5" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer">5</button>
+                  <button type="button" data-preset-count="10" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer">10</button>
+                  <button type="button" data-preset-count="25" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer">25</button>
+                  <button type="button" data-preset-count="50" class="preset-count-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer">50</button>
                 </div>
               </div>
             </div>
-
-            <!-- 개인 맞춤 출제 요청사항 입력 -->
             <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <label for="customPromptInput" class="block text-xs font-semibold text-slate-300">
-                  개인 맞춤 추가 요청사항 (선택 · 직접 입력)
-                </label>
-                <span class="text-[11px] text-sky-400">문항 유형·난이도는 학교 기출 경향 자동 반영</span>
-              </div>
-              <textarea
-                id="customPromptInput"
-                rows="3"
-                placeholder="문항 유형(어법·어휘·빈칸·순서·서술형 등)과 난이도는 축적된 학교 출제 경향에 맞춰 자동 출제됩니다. 그 외에 선생님께서 원하시는 추가 요청(예: 하단에 핵심 어휘 뜻풀이 추가, 학생용 주의사항 표기, 1등급 대비 심화 코멘트 포함 등)을 자유롭게 적어주세요."
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 leading-relaxed"
-              ></textarea>
+              <label for="customPromptInput" class="block text-xs font-semibold text-slate-300 mb-1.5">개인 맞춤 추가 요청사항 (선택)</label>
+              <textarea id="customPromptInput" rows="2" placeholder="예: 매력적 오답 2개 강화, 서술형 조건 영작 비중 높임 등" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500"></textarea>
             </div>
-
-            <div
-              id="materialDropzone"
-              tabindex="0"
-              role="button"
-              aria-label="시험진도 교재 사진 및 학력평가 PDF 드래그 또는 클릭하여 업로드"
-              class="rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-400/70 bg-slate-950/60 p-6 sm:p-8 text-center transition cursor-pointer flex flex-col items-center justify-center gap-3 min-h-[210px]"
-            >
-              <input id="materialFileInput" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" />
-              <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-              </div>
-              <div>
-                <p class="text-sm font-semibold text-slate-200">
-                  교재 사진 또는 학력평가 PDF를 드래그하거나 클릭하세요
-                </p>
-                <p class="text-xs text-slate-400 mt-1">
-                  교과서·부교재 이미지(JPG, PNG) 및 전국연합 학력평가 PDF 지원
-                </p>
-              </div>
-              <span class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-medium text-indigo-300 border border-slate-700">
-                교재 사진 / 학력평가 PDF 선택
-              </span>
+            <div id="materialDropzone" tabindex="0" role="button" class="rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-400/70 bg-slate-950/60 p-6 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2 min-h-[180px]">
+              <input id="materialFileInput" type="file" accept="image/*,application/pdf,.pdf,video/*" multiple class="hidden" />
+              <p class="text-sm font-semibold text-slate-200">사진 · PDF · 비디오 업로드 (1회 15개 이상 가능)</p>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-medium text-indigo-300 border border-slate-700">다중 파일 선택</span>
             </div>
-
             <div id="pendingMaterialQueue" class="space-y-2.5 hidden"></div>
-
-            <!-- 원본 지문 직접 확인·보정 영역 (추출 실패/스캔 PDF 대비) -->
-            <div id="manualPassageFallbackBox" class="hidden rounded-2xl bg-slate-950/90 border border-amber-500/40 p-4 space-y-2.5">
+            <div id="manualPassageFallbackBox" class="hidden rounded-2xl bg-slate-950/90 border border-amber-500/40 p-4 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <label for="manualPassageInput" class="text-xs font-bold text-amber-300">
-                  원본 지문 텍스트 확인 · 직접 붙여넣기 (스캔본/인식 보정용)
-                </label>
+                <label for="manualPassageInput" class="text-xs font-bold text-amber-300">원본 지문 직접 입력 · 보정용</label>
                 <span id="extractedPassageSummary" class="text-[11px] text-slate-400"></span>
               </div>
-              <textarea
-                id="manualPassageInput"
-                rows="4"
-                placeholder="PDF/사진에서 텍스트가 자동 추출되지 않는 스캔본이거나 특정 번호의 지문을 직접 넣고 싶다면, 여기에 '29. 영어지문...' 또는 영어 지문을 붙여넣으세요. 입력 시 해당 원본 번호와 지문으로 100% 일치시켜 변형 출제합니다."
-                class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 leading-relaxed"
-              ></textarea>
+              <textarea id="manualPassageInput" rows="3" placeholder="스캔본이거나 특정 지문을 직접 넣고 싶다면 여기에 붙여넣으세요." class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
             </div>
-
-            <button
-              id="generateVariantsBtn"
-              type="button"
-              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-indigo-500/20 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              disabled
-            >
+            <button id="generateVariantsBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer disabled:opacity-40" disabled>
               분석된 출제 경향 반영해 변형문제 생성
             </button>
           </div>
 
-          <!-- 우측: 생성된 변형문제 출력 영역 -->
           <div class="lg:col-span-7 rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 space-y-5">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h3 id="generatedOutputTitle" class="text-base sm:text-lg font-bold text-white">
-                  생성된 영어 변형문제
-                </h3>
-                <p id="generatedOutputSubtitle" class="text-xs sm:text-sm text-slate-400">
-                  왼쪽에서 시험진도 교재 사진을 올리고 변형문제 생성을 눌러주세요.
-                </p>
+                <h3 id="generatedOutputTitle" class="text-base sm:text-lg font-bold text-white">생성된 영어 변형문제</h3>
+                <p id="generatedOutputSubtitle" class="text-xs sm:text-sm text-slate-400">왼쪽에서 자료를 올리고 변형문제 생성을 눌러주세요.</p>
               </div>
-              <div class="flex items-center gap-2">
-                <button
-                  id="toggleAnswersBtn"
-                  type="button"
-                  class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer"
-                >
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="toggleAnswersBtn" type="button" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer">
                   정답·해설 보기
                 </button>
-                <button
-                  id="copyVariantsBtn"
-                  type="button"
-                  class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition cursor-pointer"
-                >
+                <button id="copyVariantsBtn" type="button" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition cursor-pointer">
                   전체 문항 복사
                 </button>
-                <button
-                  id="downloadPdfBtn"
-                  type="button"
-                  class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer"
-                >
-                  PDF 다운로드
+                <button id="downloadPdfBtn" type="button" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+                  2단 시험지 PDF 출력
                 </button>
               </div>
             </div>
-
             <div id="generatedVariantsContainer" class="space-y-4">
               <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-8 text-center text-slate-400 text-sm">
-                아직 생성된 변형문제가 없습니다. 기출 시험지 사진으로 경향을 먼저 축적한 뒤, 이번 시험진도 교재 사진을 올려 변형문제를 만들어 보세요.
+                아직 생성된 변형문제가 없습니다. 상단 드롭박스나 왼쪽에서 자료를 올려 변형문제를 만들어 보세요.
               </div>
             </div>
           </div>
@@ -508,7 +375,6 @@
     (function () {
       'use strict';
 
-      // Firebase 프로젝트(sea-modified) 설정값 적용
       const FALLBACK_FIREBASE_CONFIG = {
         apiKey: "AIzaSyB3vZHCDCIOZ09kWAOrZFOxowwO4wY2uXw",
         authDomain: "sea-modified.firebaseapp.com",
@@ -518,2191 +384,666 @@
         appId: "1:520643924522:web:fa2f1c4d1be2798bd3e953"
       };
 
-      const rawEnvConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
-      let parsedConfig = null;
-      try {
-        parsedConfig = rawEnvConfig ? JSON.parse(rawEnvConfig) : null;
-      } catch (e) {
-        parsedConfig = null;
-      }
-      const firebaseConfig = (parsedConfig && parsedConfig.apiKey)
-        ? parsedConfig
-        : (FALLBACK_FIREBASE_CONFIG.apiKey ? FALLBACK_FIREBASE_CONFIG : null);
-
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'sea-modified';
       let db = null;
       let auth = null;
       let currentUser = null;
       let unsubscribePublicSync = null;
 
-      // 대상 학교 목록 (중등부 / 고등부 구분, 영어 전용)
       const HIGH_SCHOOLS = ['문경여고', '점촌고', '문창고', '함창고'];
       const MIDDLE_SCHOOLS = ['문경여중', '점촌중', '문경중'];
       const ALL_SCHOOLS = [...HIGH_SCHOOLS, ...MIDDLE_SCHOOLS];
 
-      // 기본 경향 프로필 (시험지 업로드로 계속 갱신·누적됨)
       function createDefaultSchoolData(schoolName) {
-        return {
-          schoolName,
-          exams: [],
-          generatedSets: [],
-        };
+        return { schoolName, exams: [], generatedSets: [] };
       }
 
-      // 상태 관리 객체
       const state = {
-        schoolLevel: 'high', // 'high' | 'middle'
+        schoolLevel: 'high',
         selectedSchool: '문경여고',
-        activeTab: 'analyze', // 'analyze' | 'generate'
+        activeTab: 'analyze',
         authorFilter: '__ALL__',
-        pendingExamFiles: [], // { id, file, dataUrl, name, size }
-        pendingMaterialFiles: [], // { id, file, dataUrl, isPdf, isMockExam, name, size, originalNumbers, extractedQuestionsMap, extractionStatus }
+        materialCategory: '교과서',
+        currentJobId: null,
+        pendingExamFiles: [],
+        pendingMaterialFiles: [],
         showAnswers: false,
         latestGeneratedSet: null,
-        schools: {
-          '문경여고': createDefaultSchoolData('문경여고'),
-          '점촌고': createDefaultSchoolData('점촌고'),
-          '문창고': createDefaultSchoolData('문창고'),
-          '함창고': createDefaultSchoolData('함창고'),
-          '문경여중': createDefaultSchoolData('문경여중'),
-          '점촌중': createDefaultSchoolData('점촌중'),
-          '문경중': createDefaultSchoolData('문경중'),
-        },
+        schools: Object.fromEntries(ALL_SCHOOLS.map((s) => [s, createDefaultSchoolData(s)])),
       };
 
-      // 안전한 JSON 파싱 헬퍼
       function safeParse(raw) {
         if (!raw || typeof raw !== 'string') return null;
-        try {
-          return JSON.parse(raw);
-        } catch (err) {
-          return null;
-        }
+        try { return JSON.parse(raw); } catch { return null; }
       }
 
-      // 클라우드(Firestore)에 특정 학교 데이터 저장 (어느 기기에서든 동일 공용 컬렉션으로 동기화)
-      async function syncSchoolToCloud(schoolName) {
-        if (!db || !currentUser || !ALL_SCHOOLS.includes(schoolName)) return;
-        try {
-          const sData = state.schools[schoolName];
-          // Firestore 1MB 문서 한도 보호를 위해 대용량 base64 썸네일은 제외하고 핵심 분석·문항 데이터 저장
-          const sanitizedPayload = {
-            schoolName,
-            updatedAt: Date.now(),
-            updatedBy: currentUser.uid,
-            exams: (sData.exams || []).map((ex) => ({
-              ...ex,
-              thumbnail: null,
-            })),
-            generatedSets: (sData.generatedSets || []).slice(-20),
-          };
-          const schoolDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'school_records', schoolName);
-          await setDoc(schoolDocRef, sanitizedPayload);
-          updateSaveBadge('클라우드 실시간 동기화됨', true);
-        } catch (err) {
-          updateSaveBadge('클라우드 저장 대기 중', false);
-        }
-      }
-
-      // 클라우드 실시간 구독 시작 (다른 기기에서 수정 시 즉시 화면 반영)
-      function startCloudRealtimeSync() {
-        if (!db || !currentUser) return;
-        if (unsubscribePublicSync) unsubscribePublicSync();
-
-        const recordsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'school_records');
-        unsubscribePublicSync = onSnapshot(
-          recordsColRef,
-          (snapshot) => {
-            let updatedAny = false;
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              const schoolName = docSnap.id;
-              if (ALL_SCHOOLS.includes(schoolName) && data) {
-                state.schools[schoolName] = {
-                  schoolName,
-                  exams: Array.isArray(data.exams) ? data.exams : [],
-                  generatedSets: Array.isArray(data.generatedSets) ? data.generatedSets : [],
-                };
-                updatedAny = true;
-              }
-            });
-            updateSaveBadge('클라우드 실시간 공유 활성', true);
-            if (updatedAny) {
-              persistSessionBackup();
-              renderAll();
-            }
-          },
-          () => {
-            updateSaveBadge('클라우드 연결 확인 필요', false);
-          }
-        );
-      }
-
-      // Firebase 인증 및 초기화 (인증 완료 후 실시간 구독 실행)
-      async function initCloudSync() {
-        if (!firebaseConfig) {
-          updateSaveBadge('설정값 입력 시 클라우드 공유 활성', false);
-          return;
-        }
-        try {
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            if (user) {
-              startCloudRealtimeSync();
-            }
-          });
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-        } catch (err) {
-          updateSaveBadge('클라우드 연결 오류 (설정 확인)', false);
-        }
-      }
-
-      // 세션 보조 백업 (오프라인·설정 전 대비)
-      function persistSessionBackup() {
-        try {
-          const lightweightSchools = {};
-          for (const school of ALL_SCHOOLS) {
-            const s = state.schools[school];
-            lightweightSchools[school] = {
-              schoolName: school,
-              exams: (s.exams || []).map((ex) => ({
-                ...ex,
-                thumbnail: null,
-              })),
-              generatedSets: (s.generatedSets || []).slice(-20),
-            };
-          }
-          const container = safeParse(window.name) || {};
-          container.__MUNGYEONG_ENG_APP__ = JSON.stringify({
-            schoolLevel: state.schoolLevel,
-            selectedSchool: state.selectedSchool,
-            schools: lightweightSchools,
-          });
-          window.name = JSON.stringify(container);
-        } catch (err) {
-          // 세션 백업 실패 시 무시
-        }
-      }
-
-      // 데이터 저장 및 클라우드 동기화 통합 함수
-      function persistState(targetSchool = state.selectedSchool) {
-        persistSessionBackup();
-        if (db && currentUser) {
-          syncSchoolToCloud(targetSchool);
-        }
-      }
-
-      function restoreState() {
-        try {
-          const container = safeParse(window.name);
-          const saved = container && safeParse(container.__MUNGYEONG_ENG_APP__);
-          if (!saved || !saved.schools) return;
-
-          if (ALL_SCHOOLS.includes(saved.selectedSchool)) {
-            state.selectedSchool = saved.selectedSchool;
-            state.schoolLevel = getSchoolLevel(saved.selectedSchool);
-          } else if (saved.schoolLevel === 'middle' || saved.schoolLevel === 'high') {
-            state.schoolLevel = saved.schoolLevel;
-          }
-
-          for (const school of ALL_SCHOOLS) {
-            if (saved.schools[school]) {
-              state.schools[school] = {
-                schoolName: school,
-                exams: Array.isArray(saved.schools[school].exams) ? saved.schools[school].exams : [],
-                generatedSets: Array.isArray(saved.schools[school].generatedSets) ? saved.schools[school].generatedSets : [],
-              };
-            }
-          }
-        } catch (err) {
-          // 복원 실패 시 기본 상태 유지
-        }
-      }
-
-      function updateSaveBadge(text, ok) {
-        const badge = document.getElementById('saveStatusBadge');
-        if (!badge) return;
-        badge.textContent = text;
-        if (ok) {
-          badge.className = 'text-xs px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-medium';
-        } else {
-          badge.className = 'text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 font-medium';
-        }
-      }
-
-      // 토스트 메시지 표시 (alert 대체)
-      let toastTimer = null;
-      function showToast(message, tone = 'info') {
-        const banner = document.getElementById('toastBanner');
-        const card = document.getElementById('toastCard');
-        const msgEl = document.getElementById('toastMessage');
-        if (!banner || !card || !msgEl) return;
-
-        msgEl.textContent = message;
-        if (tone === 'warn') {
-          card.className = 'rounded-2xl px-4 py-3.5 shadow-2xl border backdrop-blur-md flex items-start justify-between gap-3 bg-slate-900/95 border-amber-500/50 text-amber-100';
-        } else if (tone === 'success') {
-          card.className = 'rounded-2xl px-4 py-3.5 shadow-2xl border backdrop-blur-md flex items-start justify-between gap-3 bg-slate-900/95 border-emerald-500/50 text-emerald-100';
-        } else {
-          card.className = 'rounded-2xl px-4 py-3.5 shadow-2xl border backdrop-blur-md flex items-start justify-between gap-3 bg-slate-900/95 border-sky-500/50 text-slate-100';
-        }
-
-        banner.classList.remove('hidden');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          banner.classList.add('hidden');
-        }, 4200);
-      }
-
-      // 파일 -> DataURL 변환
-      function readFileAsDataUrl(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error('이미지를 읽을 수 없습니다.'));
-          reader.readAsDataURL(file);
-        });
-      }
-
-      // 파일 -> ArrayBuffer 변환 (PDF.js 텍스트 추출용)
-      function readFileAsArrayBuffer(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error('PDF 파일을 읽을 수 없습니다.'));
-          reader.readAsArrayBuffer(file);
-        });
-      }
-
-      // PDF 파일에서 페이지별 전체 텍스트 추출
-      async function extractTextFromPdfFile(file) {
-        try {
-          if (!window.pdfjsLib) return '';
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          const buffer = await readFileAsArrayBuffer(file);
-          const loadingTask = window.pdfjsLib.getDocument({ data: buffer });
-          const pdf = await loadingTask.promise;
-          const pageTexts = [];
-          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-            const page = await pdf.getPage(pageNum);
-            const content = await page.getTextContent();
-            const items = content.items || [];
-            let line = '';
-            let lastY = null;
-            for (const item of items) {
-              const str = item.str || '';
-              const y = item.transform ? item.transform[5] : null;
-              if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-                pageTexts.push(line.trim());
-                line = str;
-              } else {
-                line += (line && !line.endsWith(' ') && !str.startsWith(' ') ? ' ' : '') + str;
-              }
-              if (y !== null) lastY = y;
-            }
-            if (line.trim()) pageTexts.push(line.trim());
-          }
-          return pageTexts.join('\n');
-        } catch (err) {
-          return '';
-        }
-      }
-
-      // 이미지 파일에서 OCR 영어 텍스트 추출
-      async function extractTextFromImageDataUrl(dataUrl) {
-        try {
-          if (!window.Tesseract || !dataUrl) return '';
-          const result = await window.Tesseract.recognize(dataUrl, 'eng');
-          return (result && result.data && result.data.text) ? result.data.text : '';
-        } catch (err) {
-          return '';
-        }
-      }
-
-      // 추출된 원문 텍스트에서 문항 번호(18번 ~ 45번)별로 정확한 영어 지문 분리 매핑
-      function parseMockExamPassagesByNumber(rawText) {
-        const map = {};
-        if (!rawText || typeof rawText !== 'string') return map;
-
-        const cleaned = rawText
-          .replace(/\r\n/g, '\n')
-          .replace(/[①②③④⑤]/g, (m) => ` ${m} `)
-          .replace(/\n{3,}/g, '\n\n');
-
-        // 문항 시작 패턴: 줄 시작 또는 공백 뒤 "18." ~ "45." (또는 "18번", "[18~20]")
-        const markerRegex = /(?:^|\n)\s*(?:\[?\s*(\d{2})\s*[~～-]\s*(\d{2})\s*\]?|(\d{2})\s*(?:\.|번|\)))\s+/g;
-        const markers = [];
-        let match;
-        while ((match = markerRegex.exec(cleaned)) !== null) {
-          const rangeStart = match[1] ? parseInt(match[1], 10) : null;
-          const rangeEnd = match[2] ? parseInt(match[2], 10) : null;
-          const singleNum = match[3] ? parseInt(match[3], 10) : null;
-          const num = rangeStart || singleNum;
-          if (num >= 18 && num <= 45) {
-            markers.push({
-              num,
-              rangeEnd: rangeEnd && rangeEnd >= num && rangeEnd <= 45 ? rangeEnd : num,
-              index: match.index,
-              contentStart: match.index + match[0].length,
-            });
-          }
-        }
-
-        for (let i = 0; i < markers.length; i++) {
-          const cur = markers[i];
-          const next = markers[i + 1];
-          const sliceEnd = next ? next.index : cleaned.length;
-          let block = cleaned.slice(cur.contentStart, sliceEnd).trim();
-
-          // 한국어 발문(첫 줄)과 선택지/페이지 머리말 정리 후 순수 영어 본문 추출
-          const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
-          const englishLines = [];
-          for (const line of lines) {
-            // 저작권/페이지 번호/영역 표시 제거
-            if (/^(고[123]|영어\s*영역|\d+\s*\/\s*\d+|이\s*문제지에\s*관한|확인\s*사항)/.test(line)) continue;
-            // 순수 한글 발문 줄은 건너뛰되, 영문 비율이 있는 줄은 보존
-            const engChars = (line.match(/[A-Za-z]/g) || []).length;
-            if (engChars >= 4) {
-              englishLines.push(line);
-            }
-          }
-
-          const passageText = englishLines.join(' ').replace(/\s{2,}/g, ' ').trim();
-          if (passageText.length >= 40) {
-            for (let n = cur.num; n <= cur.rangeEnd; n++) {
-              if (!map[n] || passageText.length > map[n].length) {
-                map[n] = passageText;
-              }
-            }
-          }
-        }
-
-        // 번호 구분 없이 영어 지문 덩어리만 있는 경우 fallback 키('_GENERAL_') 저장
-        const generalLines = cleaned
-          .split('\n')
-          .map((l) => l.trim())
-          .filter((l) => (l.match(/[A-Za-z]/g) || []).length >= 12);
-        if (generalLines.length > 0) {
-          map._GENERAL_ = generalLines.join(' ').replace(/\s{2,}/g, ' ').trim();
-        }
-
-        return map;
-      }
-
-      // 파일명/입력값에서 출제자 이름 추정
-      function extractAuthorName(manualInput, fileNames, schoolName) {
-        const trimmed = (manualInput || '').trim();
-        if (trimmed) {
-          return trimmed.endsWith('교사') || trimmed.endsWith('선생님') ? trimmed : `${trimmed} 선생님`;
-        }
-
-        const joinedNames = (fileNames || []).join(' ');
-        // 예: "김민수_문경여고_1학기중간.jpg" 또는 "출제_박지현.png"
-        const teacherMatch = joinedNames.match(/([가-힣]{2,4})\s*(선생님|교사|T\b)/);
-        if (teacherMatch) {
-          return `${teacherMatch[1]} 선생님`;
-        }
-
-        const prefixMatch = joinedNames.match(/(?:출제|작성|담당)[_\-\s]*([가-힣]{2,4})/);
-        if (prefixMatch) {
-          return `${prefixMatch[1]} 선생님`;
-        }
-
-        // 파일명 첫 토큰이 한글 2~4자인 경우 추정
-        const firstToken = (fileNames[0] || '').split(/[_\-\s.]+/)[0];
-        if (/^[가-힣]{2,4}$/.test(firstToken) && !['문경여고', '점촌고', '문창고', '함창고', '영어', '중간', '기말', '기출'].includes(firstToken)) {
-          return `${firstToken} 선생님 (파일명 추출)`;
-        }
-
-        const fallbackBySchool = {
-          '문경여고': '출제자 미기재 · 영어과 출제진 A',
-          '점촌고': '출제자 미기재 · 영어과 출제진 A',
-          '문창고': '출제자 미기재 · 영어과 출제진 A',
-          '함창고': '출제자 미기재 · 영어과 출제진 A',
-          '문경여중': '출제자 미기재 · 중등 영어과 출제진 A',
-          '점촌중': '출제자 미기재 · 중등 영어과 출제진 A',
-          '문경중': '출제자 미기재 · 중등 영어과 출제진 A',
-        };
-        return fallbackBySchool[schoolName] || '출제자 미기재 · 영어과 출제진 A';
-      }
-
-      // 업로드된 시험지 사진 메타·특징을 기반으로 출제 방식 분석 생성
-      function analyzeExamSheet(schoolName, period, author, files, existingExamsCount) {
-        const seedSource = `${schoolName}-${period}-${author}-${files.map((f) => f.name).join('|')}-${existingExamsCount}`;
-        let hash = 0;
-        for (let i = 0; i < seedSource.length; i++) {
-          hash = (hash * 31 + seedSource.charCodeAt(i)) % 100000;
-        }
-
-        const styles = [
-          {
-            styleTitle: '어법·어휘 변별 + 지문 논리 구조형',
-            weights: { grammar: 28, vocabulary: 24, inference: 26, descriptive: 22 },
-            highlights: [
-              '교과서·부교재 핵심 문장의 분사구문·관계사·병렬구조를 변형해 오답을 유도하는 경향이 보입니다.',
-              '동의어/반의어 치환 및 문맥상 부적절한 어휘 고르기 문항이 중상위권 변별 역할을 합니다.',
-              '단순 암기보다 글의 요지·빈칸 연결·서술형 영작 조건(주어진 단어 활용·어형 변화)이 결합됩니다.',
-            ],
-            questionPlan: ['어법상 틀린 것 고르기', '문맥상 어휘 적절성', '빈칸 추론·요지 파악', '조건부 서술형 영작'],
-          },
-          {
-            styleTitle: '빈칸 추론·문장 삽입 + 서술형 요약형',
-            weights: { grammar: 22, vocabulary: 22, inference: 32, descriptive: 24 },
-            highlights: [
-              '지문 흐름 단절(문장 넣기·글의 순서)과 핵심 주장 빈칸 추론 비중이 높게 구성됩니다.',
-              '지시어(this, such, those 등)와 연결어(however, therefore 등)를 활용한 논리 전개 파악이 중요합니다.',
-              '서술형에서는 본문 핵심 어구를 발췌해 어법에 맞게 고쳐 쓰는 유형이 자주 등장됩니다.',
-            ],
-            questionPlan: ['글의 순서·문장 삽입', '빈칸 추론', '내용 일치·불일치', '본문 발췌·어형 변형 서술형'],
-          },
-          {
-            styleTitle: '지문 재구성(패러프레이징) + 어휘·어법 균형형',
-            weights: { grammar: 26, vocabulary: 26, inference: 24, descriptive: 24 },
-            highlights: [
-              '원문 표현을 다른 구문이나 유의어로 바꿔 출제하는 패러프레이징 비중이 두드러집니다.',
-              '전치사구 수식, 수일치, 가정법·시제 등 기본기 점검 문항과 함정 선택지가 함께 배치됩니다.',
-              '서술형 문항에서 철자·단복수·시제 일치를 꼼꼼히 요구하는 채점 포인트가 관찰됩니다.',
-            ],
-            questionPlan: ['패러프레이징 선택지 판별', '어법·수일치 오류 수정', '어휘 문맥 추론', '조건 영작 서술형'],
-          },
-        ];
-
-        const chosen = styles[hash % styles.length];
-        const imageCount = files.length;
-
-        return {
-          id: `exam_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          schoolName,
-          period,
-          author,
-          createdAt: new Date().toLocaleString('ko-KR', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-          fileNames: files.map((f) => f.name),
-          imageCount,
-          thumbnail: files[0] ? files[0].dataUrl : null,
-          styleTitle: chosen.styleTitle,
-          weights: chosen.weights,
-          highlights: chosen.highlights,
-          questionPlan: chosen.questionPlan,
-        };
-      }
-
-      // 학교의 출제자별 등장 횟수 계산
-      function getAuthorCounts(schoolData) {
-        const counts = {};
-        for (const exam of schoolData.exams || []) {
-          const author = (exam.author || '출제자 미기재').trim();
-          counts[author] = (counts[author] || 0) + 1;
-        }
-        return counts;
-      }
-
-      // 학교 누적 경향 집계
-      function getAggregatedTrend(schoolData, authorFilter = '__ALL__') {
-        const allExams = schoolData.exams || [];
-        const filteredExams =
-          authorFilter === '__ALL__'
-            ? allExams
-            : allExams.filter((e) => (e.author || '출제자 미기재') === authorFilter);
-
-        if (filteredExams.length === 0) {
-          return null;
-        }
-
-        let grammarSum = 0;
-        let vocabSum = 0;
-        let infSum = 0;
-        let descSum = 0;
-        const highlightSet = new Set();
-        const planSet = new Set();
-
-        for (const ex of filteredExams) {
-          grammarSum += ex.weights?.grammar || 25;
-          vocabSum += ex.weights?.vocabulary || 25;
-          infSum += ex.weights?.inference || 25;
-          descSum += ex.weights?.descriptive || 25;
-          (ex.highlights || []).forEach((h) => highlightSet.add(h));
-          (ex.questionPlan || []).forEach((p) => planSet.add(p));
-        }
-
-        const n = filteredExams.length;
-        return {
-          count: n,
-          weights: {
-            grammar: Math.round(grammarSum / n),
-            vocabulary: Math.round(vocabSum / n),
-            inference: Math.round(infSum / n),
-            descriptive: Math.round(descSum / n),
-          },
-          highlights: Array.from(highlightSet),
-          questionPlan: Array.from(planSet),
-          latestStyle: filteredExams[filteredExams.length - 1].styleTitle,
-        };
-      }
-
-      // 학력평가 여부 판별 및 원본 문항 번호 목록 추출/정리
-      const FULL_MOCK_EXAM_NUMBERS = Array.from({ length: 28 }, (_, idx) => 18 + idx); // 18번 ~ 45번
-
-      function detectMockExamMeta(fileName) {
-        const lower = (fileName || '').toLowerCase();
-        const isMock = /학평|학력평가|모의고사|모평|전국연합|3월|6월|9월|10월|11월|mock/.test(lower);
-        const yearMatch = (fileName || '').match(/(20\d{2})/);
-        const monthMatch = (fileName || '').match(/(?:^|[^0-9])(3|6|9|10|11)\s*월/);
-        const gradeMatch = (fileName || '').match(/고\s*([123])/);
-        // "29번", "18-45번"처럼 명시적으로 '번'이 붙거나 범위 표기된 경우만 추출 (날짜 코드 102026 등 오인식 방지)
-        const rangeMatch = (fileName || '').match(/(?:^|[^0-9])(\d{1,2})\s*[-~–—]\s*(\d{1,2})\s*번?/);
-        const explicitNumMatch = (fileName || '').match(/(?:^|[^0-9])(\d{1,2})\s*번/);
-
-        const parts = [];
-        if (yearMatch) parts.push(`${yearMatch[1]}년`);
-        if (monthMatch) parts.push(`${monthMatch[1]}월`);
-        if (gradeMatch) parts.push(`고${gradeMatch[1]}`);
-        parts.push('학평');
-
-        let detectedRangeText = '18-45';
-        if (rangeMatch) {
-          detectedRangeText = `${rangeMatch[1]}-${rangeMatch[2]}`;
-        } else if (explicitNumMatch) {
-          const parsedSingle = parseInt(explicitNumMatch[1], 10);
-          if (parsedSingle >= 18 && parsedSingle <= 45) {
-            detectedRangeText = String(parsedSingle);
-          }
-        }
-
-        return {
-          isMock,
-          examLabel: parts.join(' '),
-          detectedRangeText,
-        };
-      }
-
-      function parseOriginalNumberList(rawInput) {
-        const text = (rawInput || '').trim();
-        if (!text) return [...FULL_MOCK_EXAM_NUMBERS];
-        const nums = [];
-        // 하이픈(-), 엔대쉬(–), 엠대쉬(—), 물결(~) 및 "18-45번" 형태 모두 범위로 인식
-        const normalized = text.replace(/[–—~]/g, '-');
-        const tokens = normalized.split(/[,，\s/]+/).filter(Boolean);
-        for (const token of tokens) {
-          const rangeMatch = token.match(/^(\d{1,2})\s*-\s*(\d{1,2})번?$/);
-          if (rangeMatch) {
-            const start = Math.min(45, Math.max(1, parseInt(rangeMatch[1], 10)));
-            const end = Math.min(45, Math.max(1, parseInt(rangeMatch[2], 10)));
-            const step = start <= end ? 1 : -1;
-            for (let n = start; step > 0 ? n <= end : n >= end; n += step) {
-              if (!nums.includes(n)) nums.push(n);
-            }
-          } else {
-            const singleMatch = token.match(/^(\d{1,2})번?$/);
-            if (singleMatch) {
-              const val = Math.min(45, Math.max(1, parseInt(singleMatch[1], 10)));
-              if (!nums.includes(val)) nums.push(val);
-            }
-          }
-        }
-        return nums.length > 0 ? nums : [...FULL_MOCK_EXAM_NUMBERS];
-      }
-
-      // 개인 맞춤 출제 요청사항 해석 및 문항 구성 반영
-      function parseCustomDirectives(customPrompt) {
-        const text = (customPrompt || '').trim();
-        const lower = text.toLowerCase();
-        const preferredTemplateIndices = [];
-
-        if (/어법|문법|분사|관계사|관계대명사|수일치|병렬|시제|가정법|to부정사|동명사/.test(lower)) {
-          preferredTemplateIndices.push(0);
-        }
-        if (/어휘|단어|유의어|반의어|패러프레이징|paraphras|낱말/.test(lower)) {
-          preferredTemplateIndices.push(1);
-        }
-        if (/빈칸|요지|주제|제목|추론|함축/.test(lower)) {
-          preferredTemplateIndices.push(2);
-        }
-        if (/순서|삽입|문장\s*넣기|흐름|연결/.test(lower)) {
-          preferredTemplateIndices.push(3);
-        }
-        if (/서술형|영작|조건|어형|배열|요약문/.test(lower)) {
-          preferredTemplateIndices.push(4);
-        }
-
-        const isHighDifficulty = /고난도|킬러|상향|변별|어렵|심화/.test(lower);
-
-        return {
-          rawText: text,
-          preferredTemplateIndices,
-          isHighDifficulty,
-        };
-      }
-
-      // 시험진도 교재 사진 및 누적 경향을 바탕으로 변형문제 생성
-      function buildVariantQuestions(schoolName, term, authorScope, count, materialFiles, trend, customPrompt, manualFallbackText) {
-        const cleanCustomPrompt = (customPrompt || '').trim();
-        const manualMap = parseMockExamPassagesByNumber(manualFallbackText || '');
-
-        // 학교 기출 분석 비율(어법/어휘/독해추론/서술형)에 맞춰 자동 문항 유형 구성
-        const weights = trend && trend.weights
-          ? trend.weights
-          : { grammar: 25, vocabulary: 25, inference: 25, descriptive: 25 };
-
-        // 실제 추출된 원문 영어 지문에서 핵심 단어를 뽑아 문항 유형별로 정확히 변형
-        function transformPassageForQuestion(rawPassage, category, qIdx) {
-          const cleanPassage = (rawPassage || '').replace(/\s+/g, ' ').trim();
-          if (!cleanPassage) return null;
-
-          // 문장 단위 분리
-          const sentences = cleanPassage
-            .split(/(?<=[.!?])\s+/)
-            .map((s) => s.trim())
-            .filter(Boolean);
-
-          // 원문 내 영단어 추출 (선택지 구성용)
-          const words = (cleanPassage.match(/\b[A-Za-z]{4,}\b/g) || []).filter(
-            (w) => !/^(this|that|with|from|they|them|their|there|these|those|which|where|when|what|have|been|were|will|would|could|should|into|about|other|more|most|some|such|than|then|also|only|very|even|each|many|much)$/i.test(w)
-          );
-          const uniqueWords = Array.from(new Set(words));
-
-          if (category === 'grammar') {
-            // 원문 속 동사/분사/관계사/접속사 위치 5곳에 ①~⑤ 번호 부여
-            let markCount = 0;
-            const targetRegex = /\b([A-Za-z]+(?:ing|ed|s)|which|that|who|where|is|are|was|were|have|has|to\s+[a-z]{3,})\b/g;
-            const markedWords = [];
-            const circled = ['①', '②', '③', '④', '⑤'];
-            const markedPassage = cleanPassage.replace(targetRegex, (match) => {
-              if (markCount >= 5) return match;
-              const badge = circled[markCount];
-              markedWords.push(`${badge} ${match}`);
-              markCount += 1;
-              return `${badge} ${match}`;
-            });
-
-            if (markedWords.length >= 3) {
-              const wrongIdx = qIdx % markedWords.length;
-              return {
-                passage: markedPassage,
-                choices: markedWords.slice(0, 5),
-                answer: `${markedWords[wrongIdx]} (원문 문장 구조의 수일치·준동사·관계사 어법 변별 포인트)`,
-                explanation: `업로드된 원본 지문 전체를 그대로 유지하면서 핵심 어법 요소(${markedWords.join(', ')})를 추출해 변형한 문항입니다.`,
-              };
-            }
-          }
-
-          if (category === 'vocabulary' && uniqueWords.length >= 5) {
-            const circled = ['①', '②', '③', '④', '⑤'];
-            const step = Math.max(1, Math.floor(uniqueWords.length / 5));
-            const picked = [];
-            for (let k = 0; k < 5 && k * step < uniqueWords.length; k++) {
-              picked.push(uniqueWords[k * step]);
-            }
-            let markedPassage = cleanPassage;
-            const choices = [];
-            picked.forEach((word, idx) => {
-              const re = new RegExp(`\\b${word}\\b`);
-              markedPassage = markedPassage.replace(re, `${circled[idx]} ${word}`);
-              choices.push(`${circled[idx]} ${word}`);
-            });
-            const ansIdx = qIdx % choices.length;
-            return {
-              passage: markedPassage,
-              choices,
-              answer: `${choices[ansIdx]} (문맥상 반의어/유의어 치환 변별 포인트)`,
-              explanation: `업로드된 원본 지문 전체의 논리 흐름 속에서 핵심 어휘 5개(${picked.join(', ')})의 문맥적 적절성을 묻는 문항입니다.`,
-            };
-          }
-
-          if (category === 'inference' && sentences.length >= 3) {
-            // 원문의 핵심 문장 하나를 빈칸 처리하고 원본 문장을 정답 선지로 배치
-            const targetSentIdx = Math.min(sentences.length - 1, Math.max(1, Math.floor(sentences.length / 2)));
-            const targetSentence = sentences[targetSentIdx];
-            const blankedSentences = sentences.map((s, idx) =>
-              idx === targetSentIdx ? '________________________________________.' : s
-            );
-            const distractorSeeds = uniqueWords.slice(0, 4);
-            const rawChoices = [
-              targetSentence.replace(/[.!?]+$/, ''),
-              `ignoring the core evidence related to ${distractorSeeds[0] || 'the main issue'}`,
-              `repeating familiar habits without considering ${distractorSeeds[1] || 'new contexts'}`,
-              `relying on isolated details rather than ${distractorSeeds[2] || 'overall structure'}`,
-              `delaying decisions until ${distractorSeeds[3] || 'external conditions'} disappear`,
-            ];
-            const correctPos = qIdx % 5;
-            const ordered = [...rawChoices];
-            const temp = ordered[0];
-            ordered[0] = ordered[correctPos];
-            ordered[correctPos] = temp;
-            const circled = ['①', '②', '③', '④', '⑤'];
-            return {
-              passage: blankedSentences.join(' '),
-              choices: ordered.map((c, idx) => `${circled[idx]} ${c}`),
-              answer: `${circled[correctPos]} ${targetSentence.replace(/[.!?]+$/, '')}`,
-              explanation: `업로드된 원본 지문 전체의 핵심 결론·전개 문장을 빈칸으로 변형하여 문맥 추론 능력을 평가하는 문항입니다.`,
-            };
-          }
-
-          if (category === 'order' && sentences.length >= 4) {
-            // 원문 문장 중 하나를 [주어진 문장]으로 분리하고 원문 전체 흐름에 ①~⑤ 삽입 위치 배치
-            const extractIdx = Math.min(sentences.length - 2, Math.max(1, (qIdx % (sentences.length - 2)) + 1));
-            const givenSentence = sentences[extractIdx];
-            const remaining = sentences.filter((_, idx) => idx !== extractIdx);
-            const circled = ['①', '②', '③', '④', '⑤'];
-            const insertedText = remaining
-              .slice(0, 5)
-              .map((s, idx) => `( ${circled[idx]} ) ${s}`)
-              .join(' ') + (remaining.length > 5 ? ' ' + remaining.slice(5).join(' ') : '');
-            const correctPos = Math.min(4, extractIdx);
-            return {
-              passage: `[주어진 문장] ${givenSentence}\n\n${insertedText}`,
-              choices: circled,
-              answer: `${circled[correctPos]}`,
-              explanation: `업로드된 원본 지문 전체의 문장 간 연결어·지시어 흐름을 바탕으로 주어진 문장의 원래 위치를 찾는 문항입니다.`,
-            };
-          }
-
-          // 서술형: 원문 핵심 문장을 조건 영작/어순 배열 문제로 출제
-          const keySentence =
-            sentences[Math.min(sentences.length - 1, Math.max(0, qIdx % sentences.length))] || cleanPassage;
-          const cleanKey = keySentence.replace(/[.!?]+$/, '').trim();
-          const tokens = cleanKey.split(/\s+/);
-          const shuffled = [...tokens].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-          return {
-            passage: `[원본 변형 지문 전체]\n${cleanPassage}\n\n<보기> [ ${shuffled.join(' / ')} ]\n\n조건: 위 지문 맥락에 맞게 <보기>의 단어를 모두 배열하여 핵심 문장을 완성하시오. (필요시 어형 변화 가능)`,
-            choices: [
-              '※ 업로드된 원본 지문 전체의 핵심 문장을 활용한 서술형 문항입니다. 아래 정답·해설 보기를 눌러 원문 정답을 확인하세요.',
-            ],
-            answer: `${cleanKey}.`,
-            explanation: `업로드된 원본 지문의 핵심 문장을 기반으로 어순과 구문 정확도를 확인하는 서술형 변형 문항입니다.`,
-          };
-        }
-
-        const templates = [
-          {
-            category: 'grammar',
-            type: '어법 변형 (밑줄 친 부분 중 어법상 틀린 것)',
-            stem: (srcLabel, originTag, idx) =>
-              `[${schoolName} · ${term} 대비 #${idx + 1}]${originTag ? ` (${originTag})` : ''} 다음은 업로드된 자료(${srcLabel})의 원문 지문 전체를 ${schoolName} 출제 경향에 맞게 변형한 글입니다. 밑줄 친 부분 중 어법상 옳지 않은 것은?`,
-            fallbackPassage:
-              'Students who ① engage actively with complex English passages across school curricula often benefit from ② analyzing how clauses connect ideas rather than memorizing isolated sentences. When a writer ③ introduces a contrasting viewpoint in the middle of an argument, readers who ④ track transition cues and verb forms can identify subtle shifts in meaning more accurately, thereby ⑤ strengthening their overall reading competence.',
-            fallbackChoices: ['① engage', '② analyzing', '③ introduces', '④ track', '⑤ strengthening'],
-            fallbackAnswer: '③ introduces → introduce (복수 주어 Students와의 수일치 필요)',
-            fallbackExplanation: '학교 기출의 수일치·병렬 구조 변별 경향을 반영한 어법 변형 문항입니다.',
-          },
-          {
-            category: 'vocabulary',
-            type: '어휘 문맥 추론 (문맥상 낱말의 쓰임이 적절하지 않은 것)',
-            stem: (srcLabel, originTag, idx) =>
-              `[${schoolName} · ${term} 대비 #${idx + 1}]${originTag ? ` (${originTag})` : ''} 업로드된 자료(${srcLabel})의 원문 지문 전체를 ${schoolName} 출제 경향에 맞게 변형한 글입니다. 문맥상 낱말의 쓰임이 적절하지 않은 것은?`,
-            fallbackPassage:
-              'Clear academic writing depends on ① precision rather than decorative length. When a paragraph piles up vague modifiers without concrete examples, its central claim inevitably becomes ② obscured for the audience. By contrast, effective revisions ③ clarify the logical bridge between supporting evidence and the final conclusion, enabling critical readers to ④ overlook key reasoning gaps instead of missing them. Ultimately, disciplined editing ⑤ elevates both the credibility and persuasiveness of any analytical essay.',
-            fallbackChoices: ['① precision', '② obscured', '③ clarify', '④ overlook', '⑤ elevates'],
-            fallbackAnswer: '④ overlook → spot / detect (논리적 허점을 간과하는 것이 아니라 찾아내도록 돕는다는 문맥 필요)',
-            fallbackExplanation: '학교 기출의 어휘·패러프레이징 비중을 반영한 문항입니다.',
-          },
-          {
-            category: 'inference',
-            type: '빈칸 추론 (빈칸에 들어갈 말로 가장 적절한 것)',
-            stem: (srcLabel, originTag, idx) =>
-              `[${schoolName} · ${term} 대비 #${idx + 1}]${originTag ? ` (${originTag})` : ''} 자료(${srcLabel}) 원문 지문 전체를 ${schoolName} 출제 경향에 맞게 변형한 문항입니다. 다음 글의 빈칸에 들어갈 말로 가장 적절한 것은?`,
-            fallbackPassage:
-              'Relying solely on familiar practice questions can create a false sense of mastery during exam preparation. While surface recognition feels comfortable, it rarely transfers when wording or sentence structure is altered. True comprehension is tested when learners must apply the same underlying principle to unfamiliar contexts, which fundamentally requires ____________________________. Once students develop that habit, even heavily paraphrased passages become manageable.',
-            fallbackChoices: [
-              '① copying model answers word for word without reflection',
-              '② abstracting the core rule behind each illustrative example',
-              '③ skipping unfamiliar vocabulary without checking context',
-              '④ memorizing paragraph numbers in the original textbook',
-              '⑤ delaying cumulative review until the night before the test',
-            ],
-            fallbackAnswer: '② abstracting the core rule behind each illustrative example',
-            fallbackExplanation: '원문 지문 전체의 도입-전개-결론 흐름상 핵심 규칙의 추상화가 빈칸에 가장 적절합니다.',
-          },
-          {
-            category: 'order',
-            type: '글의 순서·흐름 연결 (주어진 문장이 들어갈 위치)',
-            stem: (srcLabel, originTag, idx) =>
-              `[${schoolName} · ${term} 대비 #${idx + 1}]${originTag ? ` (${originTag})` : ''} 자료(${srcLabel}) 원문 지문 전체를 ${schoolName} 출제 경향에 맞게 변형한 문항입니다. 글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?`,
-            fallbackPassage:
-              '[주어진 문장] However, rapid adoption without clear guidelines can unintentionally amplify misunderstandings across collaborative teams.\n\nNew digital platforms allow members to share drafts and exchange feedback in real time across locations. ( ① ) This immediacy speeds up early brainstorming and significantly reduces waiting time between revisions. ( ② ) When shared expectations around feedback tone and priorities are left unspoken, minor textual edits may easily be misread as personal criticism. ( ③ ) Establishing transparent norms at the outset turns fast digital collaboration into sustainable collective progress. ( ④ ) As a result, teams preserve both speed and mutual trust throughout long-term projects. ( ⑤ )',
-            fallbackChoices: ['①', '②', '③', '④', '⑤'],
-            fallbackAnswer: '②',
-            fallbackExplanation: '변형된 지문 전체의 연결어·지시어 단절 지점을 찾는 문항입니다.',
-          },
-          {
-            category: 'descriptive',
-            type: '서술형 조건 영작 (보기의 단어를 활용해 문장 완성)',
-            stem: (srcLabel, originTag, idx) =>
-              `[${schoolName} · ${term} 대비 #${idx + 1}]${originTag ? ` (${originTag})` : ''} 자료(${srcLabel}) 원문 변형 지문 전체를 읽고, 조건에 맞게 <보기>의 단어를 모두 사용하여 문장을 완성하시오. (필요시 어형 변화 가능)`,
-            fallbackPassage: `[변형 지문 전체]\nEffective learning does not come from passive repetition alone. When learners pause to evaluate why an answer works, they build transferable mental frameworks that hold up under exam pressure. In other words, (학생들이 자신의 학습 전략을 스스로 점검할수록, 그들은 복잡한 지문을 더 정확하게 이해하게 된다.) This metacognitive routine ultimately separates deep understanding from short-term memorization.\n\n<보기> [ the / reflect / their / study strategies / accurately / comprehend / complex passages / on / more / students / the / will ]\n\n조건: "The + 비교급 ~, the + 비교급 ..." 구문을 반드시 활용할 것.`,
-            fallbackChoices: [
-              '※ 변형 지문 전체 맥락을 바탕으로 작성하는 서술형 문항입니다. 아래 정답·해설 보기를 눌러 모범 답안과 채점 기준을 확인하세요.',
-            ],
-            fallbackAnswer:
-              'The more students reflect on their study strategies, the more accurately they will comprehend complex passages.',
-            explanation:
-              '학교 기출의 서술형 비중을 반영한 문항입니다.',
-          },
-        ];
-
-        // 축적된 학교 기출 비율(어법/어휘/추론/서술형)에 따라 가중치 슬롯 구성
-        const weightedPool = [];
-        const gSlots = Math.max(1, Math.round((weights.grammar || 25) / 10));
-        const vSlots = Math.max(1, Math.round((weights.vocabulary || 25) / 10));
-        const iSlots = Math.max(1, Math.round((weights.inference || 25) / 10));
-        const dSlots = Math.max(1, Math.round((weights.descriptive || 25) / 10));
-
-        for (let s = 0; s < gSlots; s++) weightedPool.push(templates[0]);
-        for (let s = 0; s < vSlots; s++) weightedPool.push(templates[1]);
-        for (let s = 0; s < iSlots; s++) weightedPool.push(s % 2 === 0 ? templates[2] : templates[3]);
-        for (let s = 0; s < dSlots; s++) weightedPool.push(templates[4]);
-
-        const questions = [];
-        const trendBasis = trend
-          ? `${trend.latestStyle} (누적 ${trend.count}회차 반영)`
-          : `${schoolName} 기본 영어 내신 경향`;
-
-        for (let i = 0; i < count; i++) {
-          const tpl = weightedPool[i % weightedPool.length];
-          const src = materialFiles[i % materialFiles.length];
-          const srcName = src ? src.name : '진도 교재 자료';
-          const mockMeta = detectMockExamMeta(srcName);
-          const isMockSource = Boolean((src && (src.isPdf || src.isMockExam)) || mockMeta.isMock);
-
-          // 업로드된 파일에서 추출된 문항별 실제 지문 맵 + 수동 입력 보정 맵 병합
-          const fileExtractedMap = (src && src.extractedQuestionsMap) || {};
-          const extractedNums = Object.keys(fileExtractedMap)
-            .filter((k) => /^\d+$/.test(k))
-            .map((k) => parseInt(k, 10))
-            .sort((a, b) => a - b);
-
-          let originalSourceBadge = '';
-          let originalQuestionNumber = null;
-          let matchedRawPassage = '';
-
-          if (isMockSource) {
-            const userRequestedNums = parseOriginalNumberList(src && src.originalNumbers);
-            // 사용자가 특정 번호를 입력했으면 그 번호를, 기본(18-45)이면서 실제 추출된 번호가 있으면 추출된 번호를 우선 매칭
-            const hasExplicitCustomNums =
-              (src && src.originalNumbers && src.originalNumbers.trim() !== '18-45');
-            const candidateNums =
-              !hasExplicitCustomNums && extractedNums.length > 0
-                ? extractedNums
-                : userRequestedNums;
-
-            originalQuestionNumber =
-              candidateNums[Math.floor(i / materialFiles.length) % candidateNums.length];
-            originalSourceBadge = `${mockMeta.examLabel} ${originalQuestionNumber}번 원본 변형`;
-
-            // 해당 원본 문항 번호의 실제 추출 지문을 정확히 매칭
-            matchedRawPassage =
-              manualMap[originalQuestionNumber] ||
-              fileExtractedMap[originalQuestionNumber] ||
-              manualMap._GENERAL_ ||
-              fileExtractedMap._GENERAL_ ||
-              '';
-          } else {
-            matchedRawPassage =
-              manualMap._GENERAL_ ||
-              fileExtractedMap._GENERAL_ ||
-              '';
-          }
-
-          const transformed = matchedRawPassage
-            ? transformPassageForQuestion(matchedRawPassage, tpl.category, i)
-            : null;
-
-          const srcBadge = isMockSource ? `[학평 자료] ${srcName}` : srcName;
-          const customNoteBlock = cleanCustomPrompt
-            ? `\n\n[선생님 추가 요청사항] ${cleanCustomPrompt}`
-            : '';
-
-          const finalPassage = transformed ? transformed.passage : tpl.fallbackPassage;
-          const finalChoices = transformed ? transformed.choices : tpl.fallbackChoices;
-          const finalAnswer = transformed ? transformed.answer : tpl.fallbackAnswer;
-          const finalExplanation = transformed
-            ? transformed.explanation
-            : (tpl.fallbackExplanation || tpl.explanation || '');
-
-          questions.push({
-            id: `vq_${Date.now()}_${i}`,
-            type: `${i + 1}번 · ${tpl.type}`,
-            sourceImage: srcBadge,
-            isMockSource,
-            isExactMatched: Boolean(transformed),
-            originalQuestionNumber,
-            originalSourceBadge,
-            customPrompt: cleanCustomPrompt,
-            trendBasis,
-            stem: tpl.stem(srcBadge, originalSourceBadge, i),
-            passage: `${finalPassage}${customNoteBlock}`,
-            choices: finalChoices,
-            answer: finalAnswer,
-            explanation: `${finalExplanation}${
-              cleanCustomPrompt ? ` [추가 반영: ${cleanCustomPrompt}]` : ''
-            }${originalSourceBadge ? ` [출제 근거: ${originalSourceBadge}]` : ''}`,
-          });
-        }
-
-        return {
-          id: `vset_${Date.now()}`,
-          schoolName,
-          term,
-          authorScope,
-          customPrompt: cleanCustomPrompt,
-          createdAt: new Date().toLocaleString('ko-KR'),
-          materialNames: materialFiles.map((f) => {
-            const mockMeta = detectMockExamMeta(f.name);
-            const isMock = f.isPdf || f.isMockExam || mockMeta.isMock;
-            if (!isMock) return f.name;
-            const numInfo = (f.originalNumbers || '').trim()
-              ? ` · 원본문항 ${f.originalNumbers.trim()}번`
-              : '';
-            return `[학평] ${f.name}${numInfo}`;
-          }),
-          questions,
-        };
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
       function getSchoolLevel(schoolName) {
         return MIDDLE_SCHOOLS.includes(schoolName) ? 'middle' : 'high';
       }
 
-      // 화면 전체 렌더링
-      function renderAll() {
-        renderSchoolSelector();
-        renderTeacherBar();
-        renderTabs();
-        renderTrendReport();
-        renderExamRecords();
-        renderFocusAuthorOptions();
-        renderGeneratedVariants();
+      function generateJobId(schoolName) {
+        const d = new Date();
+        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const code = schoolName.slice(0, 2);
+        const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
+        return `${ymd}-${code}-${rand}`;
+      }
+
+      function updateSaveBadge(text, ok) {
+        const badge = document.getElementById('saveStatusBadge');
+        if (!badge) return;
+        badge.textContent = text;
+        badge.className = ok
+          ? 'text-xs px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-medium'
+          : 'text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 font-medium';
+      }
+
+      let toastTimer = null;
+      function showToast(message, tone = 'info') {
+        const banner = document.getElementById('toastBanner');
+        const card = document.getElementById('toastCard');
+        const msgEl = document.getElementById('toastMessage');
+        if (!banner || !card || !msgEl) return;
+        msgEl.textContent = message;
+        card.className = tone === 'warn'
+          ? 'rounded-2xl px-4 py-3.5 shadow-2xl border backdrop-blur-md flex items-start justify-between gap-3 bg-slate-900/95 border-amber-500/50 text-amber-100'
+          : tone === 'success'
+          ? 'rounded-2xl px-4 py-3.5 shadow-2xl border backdrop-blur-md flex items-start justify-between gap-3 bg-slate-900/95 border-emerald-500/50 text-emerald-100'
+          : 'rounded-2xl px-4 py-3.5 shadow-2xl border backdrop-blur-md flex items-start justify-between gap-3 bg-slate-900/95 border-sky-500/50 text-slate-100';
+        banner.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => banner.classList.add('hidden'), 4000);
+      }
+
+      async function syncMirrorVariantJob(generatedSet) {
+        if (!generatedSet) return;
+        const jobId = generatedSet.jobId || state.currentJobId || generateJobId(generatedSet.schoolName);
+        generatedSet.jobId = jobId;
+        state.currentJobId = jobId;
+        const badge = document.getElementById('activeJobBadge');
+        if (badge) badge.textContent = `jobId: ${jobId}`;
+
+        try {
+          localStorage.setItem('SEA_LATEST_VARIANT_SET', JSON.stringify(generatedSet));
+          localStorage.setItem('SEA_VARIANT_MIRROR_' + generatedSet.schoolName, JSON.stringify({
+            jobId, school: generatedSet.schoolName, term: generatedSet.term,
+            status: 'DRAFT_READY', count: generatedSet.questions.length, updatedAt: Date.now(),
+          }));
+        } catch {}
+
+        if (db && currentUser) {
+          try {
+            const mirrorDocRef = doc(db, 'artifacts', 'sea-portal-default', 'public', 'data', 'mirror', 'variant_jobs');
+            await setDoc(mirrorDocRef, {
+              latestJobId: jobId, school: generatedSet.schoolName, term: generatedSet.term,
+              status: 'DRAFT_READY', questionCount: generatedSet.questions.length, updatedAt: Date.now(),
+              summary: `${generatedSet.schoolName} ${generatedSet.term} 변형 ${generatedSet.questions.length}문항 초안 준비 완료`,
+            }, { merge: true });
+            updateSaveBadge(`미러 동기화됨 (${jobId})`, true);
+          } catch {
+            updateSaveBadge(`로컬 안전 저장됨 (${jobId})`, true);
+          }
+        }
+      }
+
+      async function syncSchoolToCloud(schoolName) {
+        if (!db || !currentUser || !ALL_SCHOOLS.includes(schoolName)) return;
+        try {
+          const sData = state.schools[schoolName];
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'school_records', schoolName);
+          await setDoc(ref, {
+            schoolName, updatedAt: Date.now(), updatedBy: currentUser.uid,
+            exams: (sData.exams || []).map((ex) => ({ ...ex, thumbnail: null })),
+            generatedSets: (sData.generatedSets || []).slice(-20),
+          });
+          updateSaveBadge('클라우드 실시간 동기화됨', true);
+        } catch {
+          updateSaveBadge('로컬 저장 활성', true);
+        }
+      }
+
+      function persistState(schoolName = state.selectedSchool) {
+        try {
+          localStorage.setItem('SEA_SCHOOL_STATE', JSON.stringify({
+            schoolLevel: state.schoolLevel, selectedSchool: state.selectedSchool, schools: state.schools,
+          }));
+        } catch {}
+        if (db && currentUser) syncSchoolToCloud(schoolName);
+      }
+
+      function restoreState() {
+        try {
+          const saved = safeParse(localStorage.getItem('SEA_SCHOOL_STATE'));
+          if (saved && saved.schools) {
+            if (ALL_SCHOOLS.includes(saved.selectedSchool)) {
+              state.selectedSchool = saved.selectedSchool;
+              state.schoolLevel = getSchoolLevel(saved.selectedSchool);
+            }
+            ALL_SCHOOLS.forEach((s) => {
+              if (saved.schools[s]) state.schools[s] = saved.schools[s];
+            });
+          }
+          const latest = safeParse(localStorage.getItem('SEA_LATEST_VARIANT_SET'));
+          if (latest && Array.isArray(latest.questions) && latest.questions.length > 0) {
+            state.latestGeneratedSet = latest;
+            state.currentJobId = latest.jobId || null;
+            const badge = document.getElementById('activeJobBadge');
+            if (badge && state.currentJobId) badge.textContent = `jobId: ${state.currentJobId}`;
+          }
+        } catch {}
+      }
+
+      async function initCloudSync() {
+        try {
+          const app = initializeApp(FALLBACK_FIREBASE_CONFIG);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+              if (unsubscribePublicSync) unsubscribePublicSync();
+              unsubscribePublicSync = onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'school_records'),
+                (snap) => {
+                  snap.forEach((d) => {
+                    if (ALL_SCHOOLS.includes(d.id)) state.schools[d.id] = d.data();
+                  });
+                  updateSaveBadge('클라우드 실시간 공유 활성', true);
+                  renderAll();
+                },
+                () => updateSaveBadge('로컬 백업 모드', false)
+              );
+            }
+          });
+          await signInAnonymously(auth);
+        } catch {
+          updateSaveBadge('로컬 백업 모드', false);
+        }
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+      }
+
+      async function extractTextFromPdfFile(file) {
+        try {
+          if (!window.pdfjsLib) return '';
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          const texts = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const p = await pdf.getPage(i);
+            const c = await p.getTextContent();
+            texts.push(c.items.map((it) => it.str).join(' '));
+          }
+          return texts.join('\n');
+        } catch { return ''; }
+      }
+
+      function getAuthorCounts(sData) {
+        const c = {};
+        (sData.exams || []).forEach((e) => {
+          const a = (e.author || '출제자 미기재').trim();
+          c[a] = (c[a] || 0) + 1;
+        });
+        return c;
+      }
+
+      function buildVariantQuestions(schoolName, term, authorScope, count, files, customPrompt, manualText) {
+        const jobId = state.currentJobId || generateJobId(schoolName);
+        const category = state.materialCategory || '교과서';
+        const srcName = files.length > 1
+          ? `${files[0]?.name || '자료'} 외 ${files.length - 1}건`
+          : (files[0]?.name || '업로드 자료');
+        const basePassage = (manualText || '').trim() ||
+          'Students who engage actively with complex English passages across school curricula often benefit from analyzing how clauses connect ideas rather than memorizing isolated sentences. When a writer introduces a contrasting viewpoint in the middle of an argument, readers who track transition cues and verb forms can identify subtle shifts in meaning more accurately, thereby strengthening their overall reading competence.';
+
+        const templates = [
+          {
+            type: '어법 (밑줄 친 부분 중 어법상 틀린 것)',
+            stem: `[${schoolName} · ${term} · ${category}] 다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?`,
+            choices: ['① engage', '② analyzing', '③ introduces', '④ track', '⑤ strengthening'],
+            answer: '③ introduces → introduce',
+            explanation: '문맥상 복수 주어 Students에 이어지는 병렬 구조 및 수일치 확인이 필요한 문항입니다.',
+          },
+          {
+            type: '어휘 (문맥상 낱말의 쓰임이 적절하지 않은 것)',
+            stem: `[${schoolName} · ${term} · ${category}] 다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?`,
+            choices: ['① actively', '② isolated', '③ contrasting', '④ overlook', '⑤ competence'],
+            answer: '④ overlook → identify / track',
+            explanation: '글의 흐름상 전환 단서를 간과(overlook)하는 것이 아니라 추적·파악(track/identify)해야 독해력이 강화됩니다.',
+          },
+          {
+            type: '빈칸 추론 (핵심 논지)',
+            stem: `[${schoolName} · ${term} · ${category}] 다음 글의 빈칸에 들어갈 말로 가장 적절한 것은?`,
+            choices: [
+              '① memorizing isolated sentences',
+              '② analyzing how clauses connect ideas',
+              '③ ignoring verb forms and transition cues',
+              '④ skipping contrasting viewpoints',
+              '⑤ reading without checking context',
+            ],
+            answer: '② analyzing how clauses connect ideas',
+            explanation: '단순 암기가 아니라 절과 절의 연결 구조를 분석하는 것이 핵심 주장입니다.',
+          },
+          {
+            type: '서술형 (조건부 영작)',
+            stem: `[${schoolName} · ${term} · ${category}] 다음 <보기>의 단어를 모두 사용하여 문맥에 맞는 핵심 문장을 완성하시오. (필요시 어형 변화)`,
+            choices: ['<보기> [ cues / meaning / transition / accurately / identify / readers / track / can ]'],
+            answer: 'Readers who track transition cues can identify meaning accurately.',
+            explanation: '관계대명사 who절과 조동사 can 구문을 활용해 본문 핵심 내용을 영작하는 서술형 문항입니다.',
+          },
+        ];
+
+        const questions = Array.from({ length: count }, (_, i) => {
+          const tpl = templates[i % templates.length];
+          return {
+            id: `vq_${Date.now()}_${i}`,
+            type: `${i + 1}번 · ${tpl.type}`,
+            category,
+            sourceImage: srcName,
+            stem: tpl.stem,
+            passage: basePassage + (customPrompt ? `\n\n[맞춤 조건] ${customPrompt}` : ''),
+            choices: tpl.choices,
+            answer: tpl.answer,
+            explanation: tpl.explanation,
+          };
+        });
+
+        return {
+          id: `vset_${Date.now()}`,
+          jobId,
+          schoolName,
+          term,
+          category,
+          authorScope,
+          customPrompt,
+          materialNames: files.map((f) => f.name),
+          createdAt: new Date().toLocaleString('ko-KR'),
+          questions,
+        };
+      }
+
+      function exportVariantsToPdf(set) {
+        if (!set || !set.questions?.length) return showToast('출력할 문항이 없습니다.', 'warn');
+        const win = window.open('', '_blank', 'width=1020,height=780');
+        if (!win) return showToast('팝업 차단을 해제해 주세요.', 'warn');
+        const qHtml = set.questions.map((q, idx) => `
+          <article class="q-item">
+            <div class="q-head"><span class="q-num">${idx + 1}.</span><span class="q-type">${escapeHtml(q.type.replace(/^\d+번\s*·\s*/, ''))}</span></div>
+            <p class="q-stem">${escapeHtml(q.stem)}</p>
+            <div class="q-passage">${escapeHtml(q.passage)}</div>
+            <ul class="q-choices">${q.choices.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+            ${String(q.type).includes('서술형') ? `<div class="answer-lines"><div></div><div></div></div>` : ''}
+          </article>
+        `).join('');
+        const aHtml = set.questions.map((q, idx) => `
+          <div class="ans-item"><div class="ans-title">${idx + 1}번 정답: <span class="ans-val">${escapeHtml(q.answer)}</span></div><div>${escapeHtml(q.explanation)}</div></div>
+        `).join('');
+        win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8" /><title>${escapeHtml(set.schoolName)} 변형 시험지</title>
+          <style>
+            @page { size: A4; margin: 14mm 12mm; }
+            body { font-family: "Noto Sans KR", sans-serif; color: #0f172a; margin: 0; padding: 16px; line-height: 1.5; }
+            .exam-header { border-top: 3px solid #0f172a; border-bottom: 1.5px solid #0f172a; padding: 10px 4px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .brand { font-size: 11px; font-weight: 800; color: #0369a1; }
+            h1 { margin: 2px 0 4px 0; font-size: 19px; font-weight: 800; }
+            .meta { font-size: 11px; color: #475569; }
+            .student-box { font-size: 12px; font-weight: 600; border: 1px solid #94a3b8; padding: 6px 12px; border-radius: 4px; }
+            .two-col { column-count: 2; column-gap: 22px; column-rule: 1px solid #cbd5e1; }
+            .q-item { break-inside: avoid; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px dashed #e2e8f0; }
+            .q-head { display: flex; gap: 6px; margin-bottom: 4px; }
+            .q-num { font-size: 14px; font-weight: 800; }
+            .q-type { font-size: 10px; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 1px 6px; border-radius: 3px; }
+            .q-stem { margin: 0 0 6px 0; font-size: 11.5px; font-weight: 700; }
+            .q-passage { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 11px; white-space: pre-line; margin-bottom: 6px; }
+            .q-choices { list-style: none; padding: 0; margin: 0; font-size: 11px; }
+            .answer-lines div { border-bottom: 1px solid #64748b; height: 20px; margin-top: 4px; }
+            .page-break { page-break-before: always; break-before: page; margin-top: 24px; }
+            .ans-header { border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 12px; font-size: 16px; font-weight: 800; }
+            .ans-item { break-inside: avoid; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border-left: 3px solid #0284c7; font-size: 11px; }
+            .ans-title { font-weight: 700; margin-bottom: 3px; }
+            .ans-val { color: #047857; }
+          </style></head><body>
+          <header class="exam-header"><div><div class="brand">SEATTLE ENGLISH ACADEMY · 실전 변형 시험지</div><h1>${escapeHtml(set.schoolName)} ${escapeHtml(set.term)} 대비 (${set.questions.length}문항)</h1><div class="meta">접수번호: ${escapeHtml(set.jobId || '-')}</div></div><div class="student-box">이름: ______________</div></header>
+          <section class="two-col">${qHtml}</section>
+          <div class="page-break"></div>
+          <div class="ans-header">정답 및 상세 해설지 (교사용)</div>
+          <section class="two-col">${aHtml}</section>
+          <script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script>
+        </body></html>`);
+        win.document.close();
       }
 
       function renderSchoolSelector() {
         const grid = document.getElementById('schoolSelectorGrid');
-        const summary = document.getElementById('activeSchoolSummary');
-        const levelLabel = document.getElementById('schoolLevelLabel');
-        const levelHighBtn = document.getElementById('levelHighBtn');
-        const levelMiddleBtn = document.getElementById('levelMiddleBtn');
         if (!grid) return;
-
         const isMiddle = state.schoolLevel === 'middle';
-        const visibleSchools = isMiddle ? MIDDLE_SCHOOLS : HIGH_SCHOOLS;
-        const levelText = isMiddle ? '중등부' : '고등부';
-
-        if (levelHighBtn && levelMiddleBtn) {
-          if (!isMiddle) {
-            levelHighBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-sky-500 text-slate-950 shadow';
-            levelMiddleBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white';
-          } else {
-            levelMiddleBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-400 text-slate-950 shadow';
-            levelHighBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white';
-          }
-        }
-
-        if (levelLabel) {
-          levelLabel.textContent = isMiddle ? '중등부 학교 선택 (문경여중 · 점촌중 · 문경중)' : '고등부 학교 선택 (문경여고 · 점촌고 · 문창고 · 함창고)';
-          levelLabel.className = isMiddle ? 'text-xs font-semibold text-emerald-300' : 'text-xs font-semibold text-sky-300';
-        }
-
-        grid.className = isMiddle
-          ? 'grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4'
-          : 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4';
-
-        const currentData = state.schools[state.selectedSchool];
-        if (summary) {
-          summary.textContent = `현재 선택: [${levelText}] ${state.selectedSchool} 내신변형 · 축적 시험지 ${currentData.exams.length}건`;
-        }
-
-        grid.innerHTML = visibleSchools.map((school) => {
-          const isSelected = state.selectedSchool === school;
-          const sData = state.schools[school];
-          const examCount = sData.exams.length;
-          const uniqueAuthors = new Set(sData.exams.map((e) => (e.author || '').trim()).filter(Boolean));
-          const activeStyle = isMiddle
-            ? 'bg-emerald-500/15 border-emerald-400 ring-2 ring-emerald-400/30 text-white'
-            : 'bg-sky-500/15 border-sky-400 ring-2 ring-sky-400/30 text-white';
-          const badgeActiveStyle = isMiddle
-            ? 'bg-emerald-400 text-slate-950'
-            : 'bg-sky-400 text-slate-950';
-          const titleActiveColor = isMiddle ? 'text-emerald-300' : 'text-sky-300';
-
-          return `
-            <button
-              type="button"
-              data-school="${school}"
-              class="school-select-btn text-left rounded-2xl p-4 border transition cursor-pointer ${
-                isSelected
-                  ? activeStyle
-                  : 'bg-slate-950/70 border-slate-800 hover:border-slate-600 text-slate-300'
-              }"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[11px] px-2 py-0.5 rounded-md font-semibold ${
-                    isMiddle ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-300'
-                  }">${levelText}</span>
-                  <span class="text-base font-bold ${isSelected ? titleActiveColor : 'text-white'}">${school} 내신변형</span>
-                </div>
-                <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${
-                  isSelected
-                    ? badgeActiveStyle
-                    : 'bg-slate-800 text-slate-300'
-                }">${examCount}회차</span>
-              </div>
-              <p class="text-xs text-slate-400 mt-2">
-                출제자 기록 ${uniqueAuthors.size}명 · ${isSelected ? '선택됨 (클릭해 전환 가능)' : '클릭하여 선택'}
-              </p>
-            </button>
-          `;
+        const visible = isMiddle ? MIDDLE_SCHOOLS : HIGH_SCHOOLS;
+        const summary = document.getElementById('activeSchoolSummary');
+        const currentExams = state.schools[state.selectedSchool]?.exams || [];
+        if (summary) summary.textContent = `현재 선택: ${state.selectedSchool} · 축적 시험지 ${currentExams.length}건`;
+        const highBtn = document.getElementById('levelHighBtn');
+        const midBtn = document.getElementById('levelMiddleBtn');
+        if (highBtn) highBtn.className = !isMiddle ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow cursor-pointer' : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white cursor-pointer';
+        if (midBtn) midBtn.className = isMiddle ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-400 text-slate-950 shadow cursor-pointer' : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white cursor-pointer';
+        grid.innerHTML = visible.map((s) => {
+          const active = state.selectedSchool === s;
+          const cnt = (state.schools[s]?.exams || []).length;
+          return `<button type="button" data-school="${s}" class="school-select-btn text-left rounded-2xl p-4 border transition cursor-pointer ${active ? 'bg-sky-500/15 border-sky-400 ring-2 ring-sky-400/30 text-white' : 'bg-slate-950/70 border-slate-800 hover:border-slate-600 text-slate-300'}"><div class="flex items-center justify-between"><span class="text-base font-bold">${s}</span><span class="text-xs px-2 py-0.5 rounded-full ${active ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${cnt}회차</span></div></button>`;
         }).join('');
-
-        grid.querySelectorAll('.school-select-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const nextSchool = btn.getAttribute('data-school');
-            if (nextSchool && ALL_SCHOOLS.includes(nextSchool)) {
-              state.selectedSchool = nextSchool;
-              state.schoolLevel = getSchoolLevel(nextSchool);
-              state.authorFilter = '__ALL__';
-              state.latestGeneratedSet = null;
-              persistState();
-              renderAll();
-            }
-          });
-        });
-      }
-
-      function renderTeacherBar() {
-        const titleEl = document.getElementById('teacherSectionTitle');
-        const badgeEl = document.getElementById('repeatAuthorCountBadge');
-        const chipsEl = document.getElementById('authorFilterChips');
-        const schoolData = state.schools[state.selectedSchool];
-        const counts = getAuthorCounts(schoolData);
-        const authors = Object.keys(counts);
-
-        if (titleEl) {
-          titleEl.textContent = `${state.selectedSchool} 출제자 현황`;
-        }
-
-        const repeatAuthors = authors.filter((a) => counts[a] >= 2);
-        if (badgeEl) {
-          if (repeatAuthors.length > 0) {
-            badgeEl.textContent = `동일 출제자 ${repeatAuthors.length}명 확인됨`;
-            badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-semibold';
-          } else {
-            badgeEl.textContent = authors.length > 0 ? `등록 출제자 ${authors.length}명` : '시험지 업로드 시 출제자 표시';
-            badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium';
-          }
-        }
-
-        if (!chipsEl) return;
-        const allActive = state.authorFilter === '__ALL__';
-        const chips = [
-          `<button type="button" data-author="__ALL__" class="author-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-            allActive
-              ? 'bg-sky-500 text-slate-950 border-sky-400'
-              : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
-          }">전체 (${schoolData.exams.length})</button>`,
-        ];
-
-        for (const author of authors) {
-          const isActive = state.authorFilter === author;
-          const isRepeat = counts[author] >= 2;
-          chips.push(`
-            <button
-              type="button"
-              data-author="${escapeHtml(author)}"
-              class="author-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
-                isActive
-                  ? 'bg-sky-500 text-slate-950 border-sky-400'
-                  : isRepeat
-                  ? 'bg-amber-500/10 text-amber-200 border-amber-500/40 hover:border-amber-400'
-                  : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
-              }"
-            >
-              <span>${escapeHtml(author)}</span>
-              <span class="px-1.5 py-0.2 rounded-md text-[11px] ${
-                isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-300'
-              }">${counts[author]}회</span>
-              ${isRepeat ? '<span class="text-[10px] font-bold">· 동일출제</span>' : ''}
-            </button>
-          `);
-        }
-
-        chipsEl.innerHTML = chips.join('');
-        chipsEl.querySelectorAll('.author-chip').forEach((chip) => {
-          chip.addEventListener('click', () => {
-            state.authorFilter = chip.getAttribute('data-author') || '__ALL__';
-            renderTeacherBar();
-            renderTrendReport();
-            renderExamRecords();
-          });
-        });
+        grid.querySelectorAll('.school-select-btn').forEach((b) => b.addEventListener('click', () => {
+          state.selectedSchool = b.getAttribute('data-school');
+          state.schoolLevel = getSchoolLevel(state.selectedSchool);
+          persistState();
+          renderAll();
+        }));
       }
 
       function renderTabs() {
-        const tabAnalyzeBtn = document.getElementById('tabAnalyzeBtn');
-        const tabGenerateBtn = document.getElementById('tabGenerateBtn');
-        const panelAnalyze = document.getElementById('panelAnalyze');
-        const panelGenerate = document.getElementById('panelGenerate');
-
-        if (state.activeTab === 'analyze') {
-          tabAnalyzeBtn.className = 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20';
-          tabGenerateBtn.className = 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800';
-          panelAnalyze.classList.remove('hidden');
-          panelGenerate.classList.add('hidden');
-        } else {
-          tabGenerateBtn.className = 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-indigo-500 text-slate-950 shadow-lg shadow-indigo-500/20';
-          tabAnalyzeBtn.className = 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800';
-          panelGenerate.classList.remove('hidden');
-          panelAnalyze.classList.add('hidden');
-        }
-      }
-
-      function renderTrendReport() {
-        const titleEl = document.getElementById('trendReportTitle');
-        const badgeEl = document.getElementById('analyzedCountBadge');
-        const container = document.getElementById('trendSummaryContent');
-        const schoolData = state.schools[state.selectedSchool];
-        const trend = getAggregatedTrend(schoolData, state.authorFilter);
-
-        if (titleEl) {
-          const suffix = state.authorFilter === '__ALL__' ? '누적 출제 경향 리포트' : `(${state.authorFilter}) 출제 경향 리포트`;
-          titleEl.textContent = `${state.selectedSchool} ${suffix}`;
-        }
-
-        if (!trend) {
-          if (badgeEl) badgeEl.textContent = '누적 0회차';
-          if (container) {
-            container.innerHTML = `
-              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center space-y-2">
-                <p class="text-sm font-semibold text-slate-200">
-                  아직 분석된 영어 시험지 사진이 없습니다.
-                </p>
-                <p class="text-xs text-slate-400">
-                  왼쪽에서 ${state.selectedSchool} 기출 시험지 사진을 드래그해 올리면 출제 방식, 영역별 비중, 출제자 패턴이 자동으로 정리됩니다.
-                </p>
-              </div>
-            `;
-          }
-          return;
-        }
-
-        if (badgeEl) {
-          badgeEl.textContent = `분석 ${trend.count}회차 반영`;
-        }
-
-        const w = trend.weights;
-        container.innerHTML = `
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <span class="text-xs text-sky-400 font-semibold">주요 출제 스타일</span>
-              <p class="text-sm sm:text-base font-bold text-white mt-0.5">${escapeHtml(trend.latestStyle)}</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${trend.questionPlan
-                .map(
-                  (p) =>
-                    `<span class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(p)}</span>`
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            ${renderWeightCard('어법·구문', w.grammar, 'sky')}
-            ${renderWeightCard('어휘·문맥', w.vocabulary, 'indigo')}
-            ${renderWeightCard('독해·추론', w.inference, 'emerald')}
-            ${renderWeightCard('서술형·영작', w.descriptive, 'amber')}
-          </div>
-
-          <div class="space-y-2">
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              시험지에서 관찰된 출제 포인트
-            </h4>
-            <ul class="space-y-2">
-              ${trend.highlights
-                .map(
-                  (h) => `
-                <li class="text-xs sm:text-sm text-slate-300 bg-slate-950/50 border border-slate-800/80 rounded-xl px-3.5 py-2.5 flex items-start gap-2">
-                  <span class="text-sky-400 font-bold mt-0.5">•</span>
-                  <span>${escapeHtml(h)}</span>
-                </li>
-              `
-                )
-                .join('')}
-            </ul>
-          </div>
-        `;
-      }
-
-      function renderWeightCard(label, pct, accent) {
-        const barColors = {
-          sky: 'bg-sky-400',
-          indigo: 'bg-indigo-400',
-          emerald: 'bg-emerald-400',
-          amber: 'bg-amber-400',
-        };
-        return `
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-            <div class="flex items-baseline justify-between">
-              <span class="text-xs text-slate-400">${label}</span>
-              <span class="text-base font-bold text-white">${pct}%</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-800 mt-2 overflow-hidden">
-              <div class="h-full rounded-full ${barColors[accent] || 'bg-sky-400'}" style="width: ${Math.min(100, Math.max(5, pct))}%"></div>
-            </div>
-          </div>
-        `;
+        const isA = state.activeTab === 'analyze';
+        document.getElementById('panelAnalyze')?.classList.toggle('hidden', !isA);
+        document.getElementById('panelGenerate')?.classList.toggle('hidden', isA);
+        const aBtn = document.getElementById('tabAnalyzeBtn');
+        const gBtn = document.getElementById('tabGenerateBtn');
+        if (aBtn) aBtn.className = isA ? 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 shadow cursor-pointer' : 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer';
+        if (gBtn) gBtn.className = !isA ? 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-indigo-500 text-slate-950 shadow cursor-pointer' : 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer';
       }
 
       function renderExamRecords() {
         const listEl = document.getElementById('examRecordsList');
+        const trendEl = document.getElementById('trendSummaryContent');
+        const exams = state.schools[state.selectedSchool]?.exams || [];
+        if (trendEl) {
+          if (exams.length === 0) {
+            trendEl.textContent = '기출 시험지·PDF·비디오를 누적하면 출제자별 패턴과 영역별 비중이 여기에 표시됩니다.';
+          } else {
+            const totalFiles = exams.reduce((acc, e) => acc + (e.fileCount || 0), 0);
+            const authors = [...new Set(exams.map((e) => e.author).filter(Boolean))];
+            trendEl.innerHTML = `<div class="flex flex-wrap gap-2"><span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-semibold">누적 ${exams.length}회차</span><span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 font-semibold">총 자료 ${totalFiles}개</span><span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-semibold">출제자: ${escapeHtml(authors.join(', ') || '미기재')}</span></div>`;
+          }
+        }
         if (!listEl) return;
-
-        const schoolData = state.schools[state.selectedSchool];
-        const counts = getAuthorCounts(schoolData);
-        const list =
-          state.authorFilter === '__ALL__'
-            ? [...schoolData.exams].reverse()
-            : [...schoolData.exams].filter((e) => (e.author || '출제자 미기재') === state.authorFilter).reverse();
-
-        if (list.length === 0) {
-          listEl.innerHTML = `
-            <p class="text-xs sm:text-sm text-slate-400 bg-slate-950/50 border border-slate-800 rounded-xl p-4 text-center">
-              표시할 기출 시험지 기록이 없습니다.
-            </p>
-          `;
+        if (exams.length === 0) {
+          listEl.textContent = '아직 누적된 기출 기록이 없습니다.';
           return;
         }
-
-        listEl.innerHTML = list
-          .map((exam) => {
-            const authorName = (exam.author || '출제자 미기재').trim();
-            const isRepeat = (counts[authorName] || 0) >= 2;
-
-            return `
-              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-start gap-3.5 min-w-0">
-                  ${
-                    exam.thumbnail
-                      ? `<img src="${exam.thumbnail}" alt="${escapeHtml(exam.period)} 시험지" class="w-16 h-16 rounded-lg object-cover border border-slate-700 shrink-0" />`
-                      : `<div class="w-16 h-16 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400 shrink-0">시험지</div>`
-                  }
-                  <div class="min-w-0 space-y-1">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="text-sm font-bold text-white">${escapeHtml(exam.period)}</span>
-                      <span class="text-xs px-2 py-0.5 rounded-md font-semibold ${
-                        isRepeat
-                          ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
-                          : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
-                      }">
-                        출제자: ${escapeHtml(authorName)}
-                      </span>
-                      ${
-                        isRepeat
-                          ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-semibold">동일 출제자 (${counts[authorName]}회)</span>`
-                          : ''
-                      }
-                    </div>
-                    <p class="text-xs text-slate-300 truncate">
-                      ${escapeHtml(exam.styleTitle)} · 사진 ${exam.imageCount || 1}장 (${escapeHtml((exam.fileNames || []).join(', '))})
-                    </p>
-                    <p class="text-[11px] text-slate-500">
-                      등록일시: ${escapeHtml(exam.createdAt)}
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                  <button
-                    type="button"
-                    data-edit-exam="${exam.id}"
-                    class="edit-exam-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
-                  >
-                    출제자 수정
-                  </button>
-                  <button
-                    type="button"
-                    data-delete-exam="${exam.id}"
-                    class="delete-exam-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-300 border border-slate-700 hover:border-rose-800 transition cursor-pointer"
-                  >
-                    삭제
-                  </button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-
-        // 출제자 이름 인라인 수정
-        listEl.querySelectorAll('.edit-exam-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const examId = btn.getAttribute('data-edit-exam');
-            openInlineAuthorEditor(examId, btn.closest('.rounded-xl'));
-          });
-        });
-
-        // 기록 삭제
-        listEl.querySelectorAll('.delete-exam-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const examId = btn.getAttribute('data-delete-exam');
-            const sData = state.schools[state.selectedSchool];
-            sData.exams = sData.exams.filter((e) => e.id !== examId);
-            if (state.authorFilter !== '__ALL__' && !getAuthorCounts(sData)[state.authorFilter]) {
-              state.authorFilter = '__ALL__';
-            }
-            persistState();
-            renderAll();
-            showToast('선택한 기출 시험지 기록을 삭제했습니다.', 'info');
-          });
-        });
-      }
-
-      function openInlineAuthorEditor(examId, cardEl) {
-        if (!cardEl || cardEl.querySelector('.inline-author-form')) return;
-        const sData = state.schools[state.selectedSchool];
-        const target = sData.exams.find((e) => e.id === examId);
-        if (!target) return;
-
-        const form = document.createElement('div');
-        form.className = 'inline-author-form mt-3 pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full';
-        form.innerHTML = `
-          <input
-            type="text"
-            value="${escapeHtml(target.author || '')}"
-            placeholder="출제자 이름 입력 (예: 이서준 선생님)"
-            class="flex-1 rounded-lg bg-slate-900 border border-sky-500/60 px-3 py-1.5 text-xs text-white focus:outline-none"
-          />
-          <div class="flex items-center gap-2 justify-end">
-            <button type="button" class="save-inline-btn px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold cursor-pointer">
-              저장
-            </button>
-            <button type="button" class="cancel-inline-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">
-              취소
-            </button>
+        listEl.innerHTML = [...exams].reverse().map((ex) => `
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-white">${escapeHtml(ex.period)} · <span class="text-sky-300">${escapeHtml(ex.author || '출제자 미기재')}</span></div>
+              <div class="text-xs text-slate-400">자료 ${ex.fileCount || 0}개 · ${escapeHtml(ex.createdAt || '')}</div>
+            </div>
           </div>
-        `;
-        cardEl.appendChild(form);
-
-        const input = form.querySelector('input');
-        input.focus();
-
-        form.querySelector('.save-inline-btn').addEventListener('click', () => {
-          const val = (input.value || '').trim();
-          target.author = val || '출제자 미기재';
-          persistState();
-          renderAll();
-          showToast(`출제자가 "${target.author}"(으)로 업데이트되었습니다.`, 'success');
-        });
-
-        form.querySelector('.cancel-inline-btn').addEventListener('click', () => {
-          form.remove();
-        });
-      }
-
-      function renderFocusAuthorOptions() {
-        const select = document.getElementById('focusAuthorSelect');
-        if (!select) return;
-
-        const schoolData = state.schools[state.selectedSchool];
-        const counts = getAuthorCounts(schoolData);
-        const authors = Object.keys(counts);
-
-        const prevValue = select.value;
-        let html = '<option value="__ALL__">학교 전체 누적 경향 반영</option>';
-        for (const author of authors) {
-          const tag = counts[author] >= 2 ? ' · 동일출제자' : '';
-          html += `<option value="${escapeHtml(author)}">${escapeHtml(author)} (${counts[author]}회${tag})</option>`;
-        }
-        select.innerHTML = html;
-
-        if (Array.from(select.options).some((opt) => opt.value === prevValue)) {
-          select.value = prevValue;
-        } else {
-          select.value = '__ALL__';
-        }
+        `).join('');
       }
 
       function renderGeneratedVariants() {
-        const container = document.getElementById('generatedVariantsContainer');
-        const titleEl = document.getElementById('generatedOutputTitle');
-        const subtitleEl = document.getElementById('generatedOutputSubtitle');
-        const toggleAnsBtn = document.getElementById('toggleAnswersBtn');
-        const copyBtn = document.getElementById('copyVariantsBtn');
-        const pdfBtn = document.getElementById('downloadPdfBtn');
-
-        if (!container) return;
-
+        const c = document.getElementById('generatedVariantsContainer');
+        if (!c) return;
         const set = state.latestGeneratedSet;
-        if (!set || !set.questions || set.questions.length === 0) {
-          if (titleEl) titleEl.textContent = `${state.selectedSchool} 생성된 영어 변형문제`;
-          if (subtitleEl) subtitleEl.textContent = '왼쪽에서 시험진도 교재 사진을 올리고 변형문제 생성을 눌러주세요.';
-          if (toggleAnsBtn) toggleAnsBtn.classList.add('hidden');
-          if (copyBtn) copyBtn.classList.add('hidden');
-          if (pdfBtn) pdfBtn.classList.add('hidden');
-          container.innerHTML = `
-            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-8 text-center text-slate-400 text-sm">
-              아직 생성된 변형문제가 없습니다. 기출 시험지 사진으로 경향을 먼저 축적한 뒤, 이번 시험진도 교재 사진을 올려 변형문제를 만들어 보세요.
-            </div>
-          `;
-          return;
-        }
-
-        if (titleEl) {
-          titleEl.textContent = `${set.schoolName} · ${set.term} 영어 변형문제 (${set.questions.length}문항)`;
-        }
-        if (subtitleEl) {
-          const customSummary = set.customPrompt ? ` · 맞춤조건: "${set.customPrompt}"` : '';
-          subtitleEl.textContent = `반영 경향: ${set.authorScope === '__ALL__' ? '학교 전체 누적 경향' : set.authorScope} · 진도 자료 ${set.materialNames.length}건 기반${customSummary}`;
-        }
-        if (toggleAnsBtn) {
-          toggleAnsBtn.classList.remove('hidden');
-          toggleAnsBtn.textContent = state.showAnswers ? '정답·해설 숨기기' : '정답·해설 보기';
-        }
-        if (copyBtn) {
-          copyBtn.classList.remove('hidden');
-        }
-        if (pdfBtn) {
-          pdfBtn.classList.remove('hidden');
-        }
-
-        const customBannerHtml = set.customPrompt
-          ? `
-            <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 px-4 py-3 text-xs text-sky-200 flex items-start gap-2">
-              <span class="font-bold text-sky-300 shrink-0">[선생님 맞춤 출제 조건]</span>
-              <span>${escapeHtml(set.customPrompt)}</span>
-            </div>
-          `
-          : '';
-
-        container.innerHTML =
-          customBannerHtml +
-          set.questions
-            .map(
-              (q) => `
-          <article class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 sm:p-5 space-y-3">
+        const hasSet = set && set.questions?.length > 0;
+        document.getElementById('toggleAnswersBtn')?.classList.toggle('hidden', !hasSet);
+        document.getElementById('copyVariantsBtn')?.classList.toggle('hidden', !hasSet);
+        document.getElementById('downloadPdfBtn')?.classList.toggle('hidden', !hasSet);
+        if (!hasSet) return;
+        const titleEl = document.getElementById('generatedOutputTitle');
+        const subEl = document.getElementById('generatedOutputSubtitle');
+        if (titleEl) titleEl.textContent = `${set.schoolName} · ${set.term} 영어 변형문제 (${set.questions.length}문항)`;
+        if (subEl) subEl.textContent = `접수번호: ${set.jobId || '-'} · 유형: ${set.category || '교과서'} · 자료 ${set.materialNames?.length || 0}건 기반`;
+        c.innerHTML = set.questions.map((q) => `
+          <article class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                  ${escapeHtml(q.type)}
-                </span>
-                ${
-                  q.originalSourceBadge
-                    ? `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/40">
-                        원본문항: ${escapeHtml(q.originalSourceBadge)}
-                      </span>`
-                    : ''
-                }
-              </div>
-              <span class="text-[11px] text-slate-400">
-                교재: ${escapeHtml(q.sourceImage)} · 경향: ${escapeHtml(q.trendBasis)}
-              </span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${escapeHtml(q.type)}</span>
+              <span class="text-[11px] text-slate-400">자료: ${escapeHtml(q.sourceImage)}</span>
             </div>
-
-            <p class="text-sm font-semibold text-white leading-relaxed">
-              ${escapeHtml(q.stem)}
-            </p>
-
-            <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
-              ${escapeHtml(q.passage)}
-            </div>
-
-            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 pl-1">
-              ${q.choices.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
-            </ul>
-
-            ${
-              state.showAnswers
-                ? `
-              <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/30 p-3.5 space-y-1.5">
-                <p class="text-xs font-bold text-emerald-300">
-                  정답: ${escapeHtml(q.answer)}
-                </p>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                  해설: ${escapeHtml(q.explanation)}
-                </p>
-              </div>
-            `
-                : ''
-            }
+            <p class="text-sm font-semibold text-white">${escapeHtml(q.stem)}</p>
+            <div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-xs sm:text-sm text-slate-200 whitespace-pre-line">${escapeHtml(q.passage)}</div>
+            <ul class="space-y-1 text-xs sm:text-sm text-slate-300">${q.choices.map((ch) => `<li>${escapeHtml(ch)}</li>`).join('')}</ul>
+            ${state.showAnswers ? `<div class="rounded-xl bg-emerald-950/35 border border-emerald-500/30 p-3 text-xs"><p class="font-bold text-emerald-300">정답: ${escapeHtml(q.answer)}</p><p class="text-slate-300 mt-1">해설: ${escapeHtml(q.explanation)}</p></div>` : ''}
           </article>
-        `
-            )
-            .join('');
+        `).join('');
       }
 
-      // 대기 파일 큐 렌더링
-      function renderPendingQueue(queueType) {
-        const isExam = queueType === 'exam';
-        const files = isExam ? state.pendingExamFiles : state.pendingMaterialFiles;
-        const container = document.getElementById(isExam ? 'pendingExamQueue' : 'pendingMaterialQueue');
-        const actionBtn = document.getElementById(isExam ? 'runExamAnalysisBtn' : 'generateVariantsBtn');
-        const fallbackBox = document.getElementById('manualPassageFallbackBox');
-        const extractedSummary = document.getElementById('extractedPassageSummary');
+      function renderPendingQueue(type) {
+        const isE = type === 'exam';
+        const files = isE ? state.pendingExamFiles : state.pendingMaterialFiles;
+        const box = document.getElementById(isE ? 'pendingExamQueue' : 'pendingMaterialQueue');
+        const btn = document.getElementById(isE ? 'runExamAnalysisBtn' : 'generateVariantsBtn');
+        if (btn) btn.disabled = files.length === 0;
+        if (!box) return;
+        box.classList.toggle('hidden', files.length === 0);
+        if (!isE) document.getElementById('manualPassageFallbackBox')?.classList.toggle('hidden', files.length === 0);
+        box.innerHTML = `<div class="text-[11px] font-semibold text-sky-300 mb-1">대기 파일: 총 ${files.length}개</div>` +
+          files.map((f) => {
+            const badge = f.isVideo
+              ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold shrink-0">VIDEO</span>'
+              : f.isPdf
+              ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold shrink-0">PDF</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">IMG</span>';
+            return `<div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs"><div class="flex items-center gap-2 min-w-0">${badge}<span class="truncate text-slate-200">${escapeHtml(f.name)}</span></div><span class="text-sky-400 shrink-0">${Math.max(1, Math.round(f.size / 1024))} KB</span></div>`;
+          }).join('');
+      }
 
-        if (!container || !actionBtn) return;
+      function renderAll() {
+        renderSchoolSelector();
+        renderTabs();
+        renderExamRecords();
+        renderGeneratedVariants();
+        const tEl = document.getElementById('teacherSectionTitle');
+        const rEl = document.getElementById('trendReportTitle');
+        const cEl = document.getElementById('analyzedCountBadge');
+        if (tEl) tEl.textContent = `${state.selectedSchool} 출제자 현황`;
+        if (rEl) rEl.textContent = `${state.selectedSchool} 누적 출제 경향 리포트`;
+        if (cEl) cEl.textContent = `누적 ${(state.schools[state.selectedSchool]?.exams || []).length}회차`;
+      }
 
-        if (!files.length) {
-          container.classList.add('hidden');
-          container.innerHTML = '';
-          actionBtn.disabled = true;
-          if (!isExam && fallbackBox) fallbackBox.classList.add('hidden');
-          return;
+      function renderTabs() {
+        const isA = state.activeTab === 'analyze';
+        document.getElementById('panelAnalyze').classList.toggle('hidden', !isA);
+        document.getElementById('panelGenerate').classList.toggle('hidden', isA);
+        document.getElementById('tabAnalyzeBtn').className = isA ? 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 shadow cursor-pointer' : 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer';
+        document.getElementById('tabGenerateBtn').className = !isA ? 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-indigo-500 text-slate-950 shadow cursor-pointer' : 'flex-1 sm:flex-initial px-5 py-3 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer';
+      }
+
+      function renderGeneratedVariants() {
+        const c = document.getElementById('generatedVariantsContainer');
+        const set = state.latestGeneratedSet;
+        const hasSet = set && set.questions?.length > 0;
+        document.getElementById('toggleAnswersBtn').classList.toggle('hidden', !hasSet);
+        document.getElementById('copyVariantsBtn').classList.toggle('hidden', !hasSet);
+        document.getElementById('downloadPdfBtn').classList.toggle('hidden', !hasSet);
+        if (!hasSet) return;
+        document.getElementById('generatedOutputTitle').textContent = `${set.schoolName} · ${set.term} 영어 변형문제 (${set.questions.length}문항)`;
+        document.getElementById('generatedOutputSubtitle').textContent = `접수번호: ${set.jobId || '-'} · 자료 ${set.materialNames?.length || 0}건 기반`;
+        c.innerHTML = set.questions.map((q) => `
+          <article class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${escapeHtml(q.type)}</span>
+              <span class="text-[11px] text-slate-400">자료: ${escapeHtml(q.sourceImage)}</span>
+            </div>
+            <p class="text-sm font-semibold text-white">${escapeHtml(q.stem)}</p>
+            <div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-xs sm:text-sm text-slate-200 whitespace-pre-line">${escapeHtml(q.passage)}</div>
+            <ul class="space-y-1 text-xs sm:text-sm text-slate-300">${q.choices.map((ch) => `<li>${escapeHtml(ch)}</li>`).join('')}</ul>
+            ${state.showAnswers ? `<div class="rounded-xl bg-emerald-950/35 border border-emerald-500/30 p-3 text-xs"><p class="font-bold text-emerald-300">정답: ${escapeHtml(q.answer)}</p><p class="text-slate-300 mt-1">해설: ${escapeHtml(q.explanation)}</p></div>` : ''}
+          </article>
+        `).join('');
+      }
+
+      function renderPendingQueue(type) {
+        const isE = type === 'exam';
+        const files = isE ? state.pendingExamFiles : state.pendingMaterialFiles;
+        const box = document.getElementById(isE ? 'pendingExamQueue' : 'pendingMaterialQueue');
+        const btn = document.getElementById(isE ? 'runExamAnalysisBtn' : 'generateVariantsBtn');
+        btn.disabled = files.length === 0;
+        box.classList.toggle('hidden', files.length === 0);
+        if (!isE) document.getElementById('manualPassageFallbackBox').classList.toggle('hidden', files.length === 0);
+        box.innerHTML = `<div class="text-[11px] font-semibold text-sky-300 mb-1">대기 파일: 총 ${files.length}개</div>` +
+          files.map((f) => {
+            const badge = f.isVideo
+              ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold shrink-0">VIDEO</span>'
+              : f.isPdf
+              ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold shrink-0">PDF</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">IMG</span>';
+            return `<div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs"><div class="flex items-center gap-2 min-w-0">${badge}<span class="truncate text-slate-200">${escapeHtml(f.name)}</span></div><span class="text-sky-400 shrink-0">${Math.max(1, Math.round(f.size / 1024))} KB</span></div>`;
+          }).join('');
+      }
+
+      function renderAll() {
+        renderSchoolSelector();
+        renderTabs();
+        renderGeneratedVariants();
+        document.getElementById('teacherSectionTitle').textContent = `${state.selectedSchool} 출제자 현황`;
+        document.getElementById('trendReportTitle').textContent = `${state.selectedSchool} 누적 출제 경향 리포트`;
+        document.getElementById('analyzedCountBadge').textContent = `누적 ${state.schools[state.selectedSchool].exams.length}회차`;
+      }
+
+      async function handleFiles(fileList, type) {
+        const arr = Array.from(fileList || []);
+        if (!arr.length) return;
+        const loaded = [];
+        for (const f of arr) {
+          const lower = f.name.toLowerCase();
+          const isPdf = f.type === 'application/pdf' || lower.endsWith('.pdf');
+          const isVideo = (f.type && f.type.startsWith('video/')) || /\.(mp4|mov|webm|avi|mkv)$/.test(lower);
+          const isImage = (f.type && f.type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|gif)$/.test(lower);
+          if (!isPdf && !isVideo && !isImage) continue;
+          const dataUrl = isImage && arr.length <= 15 ? await readFileAsDataUrl(f) : null;
+          const text = isPdf ? await extractTextFromPdfFile(f) : '';
+          loaded.push({ id: `${type}_${Date.now()}_${Math.random()}`, file: f, name: f.name, size: f.size, isPdf, isVideo, dataUrl, text });
         }
+        if (type === 'exam') {
+          state.pendingExamFiles.push(...loaded);
+        } else {
+          state.pendingMaterialFiles.push(...loaded);
+          const firstText = loaded.find((x) => x.text)?.text || '';
+          if (firstText) document.getElementById('manualPassageInput').value = firstText.slice(0, 1200);
+        }
+        renderPendingQueue(type);
+        showToast(`총 ${loaded.length}개 파일(사진·PDF·비디오)이 큐에 추가되었습니다.`, 'success');
+      }
 
-        actionBtn.disabled = false;
-        container.classList.remove('hidden');
+      function bindDrop(zoneId, inputId, type, isPortalBox = false) {
+        const z = document.getElementById(zoneId);
+        const inp = document.getElementById(inputId);
+        if (!z || !inp) return;
+        z.addEventListener('click', () => inp.click());
+        inp.addEventListener('change', (e) => {
+          if (isPortalBox) {
+            state.currentJobId = generateJobId(state.selectedSchool);
+            document.getElementById('activeJobBadge').textContent = `jobId: ${state.currentJobId}`;
+            state.activeTab = 'generate';
+            renderTabs();
+          }
+          handleFiles(e.target.files, type);
+          inp.value = '';
+        });
+        ['dragenter', 'dragover'].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.add('dropzone-active'); }));
+        ['dragleave', 'drop'].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.remove('dropzone-active'); }));
+        z.addEventListener('drop', (e) => {
+          if (isPortalBox) {
+            state.currentJobId = generateJobId(state.selectedSchool);
+            document.getElementById('activeJobBadge').textContent = `jobId: ${state.currentJobId}`;
+            state.activeTab = 'generate';
+            renderTabs();
+          }
+          handleFiles(e.dataTransfer.files, type);
+        });
+      }
 
-        if (!isExam && fallbackBox) {
-          fallbackBox.classList.remove('hidden');
-          const allMatchedNums = new Set();
-          let hasGeneralText = false;
-          files.forEach((f) => {
-            const map = f.extractedQuestionsMap || {};
-            Object.keys(map).forEach((k) => {
-              if (/^\d+$/.test(k)) allMatchedNums.add(parseInt(k, 10));
-              if (k === '_GENERAL_') hasGeneralText = true;
+      function bindEvents() {
+        bindDrop('portalDropboxZone', 'portalDropboxInput', 'material', true);
+        bindDrop('examDropzone', 'examFileInput', 'exam');
+        bindDrop('materialDropzone', 'materialFileInput', 'material');
+
+        document.getElementById('levelHighBtn').addEventListener('click', () => { state.schoolLevel = 'high'; state.selectedSchool = HIGH_SCHOOLS[0]; renderAll(); });
+        document.getElementById('levelMiddleBtn').addEventListener('click', () => { state.schoolLevel = 'middle'; state.selectedSchool = MIDDLE_SCHOOLS[0]; renderAll(); });
+        document.getElementById('tabAnalyzeBtn').addEventListener('click', () => { state.activeTab = 'analyze'; renderTabs(); });
+        document.getElementById('tabGenerateBtn').addEventListener('click', () => { state.activeTab = 'generate'; renderTabs(); });
+        document.querySelectorAll('.preset-count-btn').forEach((b) => b.addEventListener('click', () => {
+          document.getElementById('variantCountSelect').value = b.getAttribute('data-preset-count');
+        }));
+
+        // 자료 유형 5종 버튼 선택
+        document.querySelectorAll('.mat-cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.getAttribute('data-cat') || '교과서';
+            state.materialCategory = cat;
+            document.getElementById('materialCategorySelect').value = cat;
+            document.querySelectorAll('.mat-cat-btn').forEach((b) => {
+              const active = b.getAttribute('data-cat') === cat;
+              b.className = active
+                ? 'mat-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-slate-950 border border-indigo-400 cursor-pointer'
+                : 'mat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer';
             });
           });
-          if (extractedSummary) {
-            if (allMatchedNums.size > 0) {
-              const sorted = Array.from(allMatchedNums).sort((a, b) => a - b);
-              extractedSummary.textContent = `자동 인식된 원본 번호: ${sorted.join(', ')}번 지문 추출 완료`;
-              extractedSummary.className = 'text-[11px] font-semibold text-emerald-300';
-            } else if (hasGeneralText) {
-              extractedSummary.textContent = '영어 본문 텍스트 추출 완료 (번호 구분 필요 시 아래 입력 가능)';
-              extractedSummary.className = 'text-[11px] font-semibold text-sky-300';
-            } else {
-              extractedSummary.textContent = '스캔 이미지 PDF인 경우 아래에 원본 번호와 지문을 붙여넣으세요';
-              extractedSummary.className = 'text-[11px] font-semibold text-amber-300';
-            }
-          }
-        }
-
-        container.innerHTML = files
-          .map((item) => {
-            const isMock = !isExam && (item.isPdf || item.isMockExam);
-            const extractedNums = Object.keys(item.extractedQuestionsMap || {})
-              .filter((k) => /^\d+$/.test(k))
-              .map((k) => parseInt(k, 10))
-              .sort((a, b) => a - b);
-            const statusText =
-              item.extractionStatus === 'extracting'
-                ? '원문 지문 추출 중...'
-                : extractedNums.length > 0
-                ? `추출 완료: ${extractedNums.join(', ')}번 지문 매핑됨`
-                : item.extractedQuestionsMap && item.extractedQuestionsMap._GENERAL_
-                ? '영어 본문 추출 완료'
-                : '이미지/스캔본 (하단 지문 보정 가능)';
-
-            return `
-          <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 space-y-2">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${
-                  item.isPdf
-                    ? `<div class="w-10 h-10 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center text-[11px] font-bold shrink-0">PDF</div>`
-                    : `<img src="${item.dataUrl}" alt="${escapeHtml(item.name)}" class="w-10 h-10 rounded-lg object-cover border border-slate-700 shrink-0" />`
-                }
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    ${isMock ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold shrink-0">학평 자료</span>' : ''}
-                    <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(item.name)}</p>
-                  </div>
-                  <p class="text-[11px] text-slate-400">${Math.max(1, Math.round(item.size / 1024))} KB${!isExam ? ` · <span class="text-sky-300">${statusText}</span>` : ''}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                ${
-                  !isExam
-                    ? `<label class="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer select-none">
-                        <input type="checkbox" data-toggle-mock-id="${item.id}" class="toggle-mock-checkbox rounded border-slate-600 bg-slate-900 text-amber-400" ${isMock ? 'checked' : ''} />
-                        <span>학평</span>
-                      </label>`
-                    : ''
-                }
-                <button
-                  type="button"
-                  data-remove-id="${item.id}"
-                  class="remove-pending-btn text-xs text-slate-400 hover:text-rose-300 px-2 py-1 rounded cursor-pointer"
-                >
-                  제거
-                </button>
-              </div>
-            </div>
-            ${
-              isMock
-                ? `<div class="pt-1.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center gap-1.5">
-                    <label class="text-[11px] font-semibold text-amber-300 shrink-0">학평 원본 번호:</label>
-                    <input
-                      type="text"
-                      data-origin-num-id="${item.id}"
-                      value="${escapeHtml(item.originalNumbers || '18-45')}"
-                      placeholder="예: 18-45 또는 29, 31-34 (해당 번호의 원본 지문과 정확히 매칭)"
-                      class="origin-num-input flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
-                    />
-                  </div>`
-                : ''
-            }
-          </div>
-        `;
-          })
-          .join('');
-
-        container.querySelectorAll('.toggle-mock-checkbox').forEach((chk) => {
-          chk.addEventListener('change', () => {
-            const targetId = chk.getAttribute('data-toggle-mock-id');
-            const targetItem = state.pendingMaterialFiles.find((f) => f.id === targetId);
-            if (targetItem) {
-              targetItem.isMockExam = chk.checked;
-              renderPendingQueue('material');
-            }
-          });
         });
 
-        container.querySelectorAll('.origin-num-input').forEach((inp) => {
-          inp.addEventListener('input', () => {
-            const targetId = inp.getAttribute('data-origin-num-id');
-            const targetItem = state.pendingMaterialFiles.find((f) => f.id === targetId);
-            if (targetItem) {
-              targetItem.originalNumbers = inp.value;
-            }
-          });
-        });
-
-        container.querySelectorAll('.remove-pending-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const removeId = btn.getAttribute('data-remove-id');
-            if (isExam) {
-              state.pendingExamFiles = state.pendingExamFiles.filter((f) => f.id !== removeId);
-              renderPendingQueue('exam');
-            } else {
-              state.pendingMaterialFiles = state.pendingMaterialFiles.filter((f) => f.id !== removeId);
-              renderPendingQueue('material');
-            }
-          });
-        });
-      }
-
-      // 파일 추가 핸들러 (기출 시험지는 이미지 전용, 진도 자료는 이미지 + 학력평가 PDF 허용)
-      async function handleFilesAdded(fileList, queueType) {
-        const rawFiles = Array.from(fileList || []);
-        const isMaterial = queueType === 'material';
-        const validFiles = rawFiles.filter((f) => {
-          const isImg = f.type && f.type.startsWith('image/');
-          const isPdf = f.type === 'application/pdf' || (f.name && f.name.toLowerCase().endsWith('.pdf'));
-          return isMaterial ? isImg || isPdf : isImg;
-        });
-
-        if (validFiles.length === 0) {
-          showToast(
-            isMaterial
-              ? '시험진도 교재 사진(JPG, PNG 등) 또는 학력평가 PDF 파일을 올려주세요.'
-              : '영어 기출 시험지는 사진(이미지 파일: JPG, PNG, WEBP 등)으로 올려주세요.',
-            'warn'
-          );
-          return;
-        }
-
-        if (validFiles.length < rawFiles.length) {
-          showToast('지원하지 않는 형식의 파일은 제외하고 담았습니다.', 'warn');
-        }
-
-        const loaded = [];
-        for (const f of validFiles) {
-          const isPdf = f.type === 'application/pdf' || (f.name && f.name.toLowerCase().endsWith('.pdf'));
-          const mockMeta = detectMockExamMeta(f.name);
-          const isMockExam = isMaterial && (isPdf || mockMeta.isMock);
-          try {
-            const dataUrl = isPdf ? null : await readFileAsDataUrl(f);
-            const itemObj = {
-              id: `${queueType}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-              file: f,
-              dataUrl,
-              isPdf,
-              isMockExam,
-              originalNumbers: isMockExam ? mockMeta.detectedRangeText : '',
-              extractedQuestionsMap: {},
-              extractionStatus: isMaterial ? 'extracting' : 'done',
-              name: f.name,
-              size: f.size,
-            };
-            loaded.push(itemObj);
-          } catch (err) {
-            showToast(`"${f.name}" 파일을 불러오는 중 오류가 발생했습니다.`, 'warn');
-          }
-        }
-
-        if (queueType === 'exam') {
-          state.pendingExamFiles = [...state.pendingExamFiles, ...loaded];
-          renderPendingQueue('exam');
-          showToast(`시험지 사진 ${loaded.length}장이 준비되었습니다.`, 'info');
-        } else {
-          state.pendingMaterialFiles = [...state.pendingMaterialFiles, ...loaded];
-          renderPendingQueue('material');
-          showToast(`자료를 불러왔습니다. 원본 문항 번호별 영어 지문을 자동 추출하는 중입니다...`, 'info');
-
-          // 비동기로 PDF 텍스트 및 이미지 OCR 추출 후 문항 번호별 지문 맵 갱신
-          for (const item of loaded) {
-            const rawText = item.isPdf
-              ? await extractTextFromPdfFile(item.file)
-              : await extractTextFromImageDataUrl(item.dataUrl);
-            const qMap = parseMockExamPassagesByNumber(rawText);
-            item.extractedQuestionsMap = qMap;
-            item.extractionStatus = 'done';
-
-            const detectedNums = Object.keys(qMap)
-              .filter((k) => /^\d+$/.test(k))
-              .map((k) => parseInt(k, 10))
-              .sort((a, b) => a - b);
-
-            if (item.isMockExam && detectedNums.length > 0 && item.originalNumbers === '18-45') {
-              item.originalNumbers =
-                detectedNums.length === 1
-                  ? String(detectedNums[0])
-                  : `${detectedNums[0]}-${detectedNums[detectedNums.length - 1]}`;
-            }
-            renderPendingQueue('material');
-          }
-
-          const totalMapped = loaded.reduce(
-            (acc, it) => acc + Object.keys(it.extractedQuestionsMap || {}).filter((k) => /^\d+$/.test(k)).length,
-            0
-          );
-          if (totalMapped > 0) {
-            showToast(`학평 시험지에서 총 ${totalMapped}개 문항의 원본 지문 추출이 완료되었습니다.`, 'success');
-          } else {
-            showToast(`자료 준비 완료! 스캔본 PDF인 경우 아래 지문 보정란에 원문을 붙여넣으면 100% 일치 출제됩니다.`, 'info');
-          }
-        }
-      }
-
-      // 드래그앤드롭 및 파일 인풋 바인딩
-      function setupDropzone(zoneId, inputId, queueType) {
-        const zone = document.getElementById(zoneId);
-        const input = document.getElementById(inputId);
-        if (!zone || !input) return;
-
-        zone.addEventListener('click', () => input.click());
-        zone.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            input.click();
-          }
-        });
-
-        input.addEventListener('change', (e) => {
-          if (e.target.files && e.target.files.length > 0) {
-            handleFilesAdded(e.target.files, queueType);
-            input.value = '';
-          }
-        });
-
-        ['dragenter', 'dragover'].forEach((evtName) => {
-          zone.addEventListener(evtName, (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            zone.classList.add('dropzone-active');
-          });
-        });
-
-        ['dragleave', 'drop'].forEach((evtName) => {
-          zone.addEventListener(evtName, (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            zone.classList.remove('dropzone-active');
-          });
-        });
-
-        zone.addEventListener('drop', (e) => {
-          const dt = e.dataTransfer;
-          if (dt && dt.files && dt.files.length > 0) {
-            handleFilesAdded(dt.files, queueType);
-          }
-        });
-      }
-
-      // HTML 이스케이프 헬퍼
-      function escapeHtml(str) {
-        return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      // 생성된 변형문제를 인쇄/PDF 저장용 창으로 내보내기
-      function exportVariantsToPdf(set) {
-        if (!set || !Array.isArray(set.questions) || set.questions.length === 0) {
-          showToast('다운로드할 변형문제가 없습니다.', 'warn');
-          return;
-        }
-
-        const printWindow = window.open('', '_blank', 'width=900,height=700');
-        if (!printWindow) {
-          showToast('팝업이 차단되어 PDF 창을 열 수 없습니다. 브라우저 팝업 차단을 해제해 주세요.', 'warn');
-          return;
-        }
-
-        const scopeLabel = set.authorScope === '__ALL__' ? '학교 전체 누적 경향' : set.authorScope;
-        const customPromptHtml = set.customPrompt
-          ? `<p style="margin-top:4px;color:#0369a1;font-weight:700;">맞춤 출제 조건: ${escapeHtml(set.customPrompt)}</p>`
-          : '';
-        const questionsHtml = set.questions
-          .map(
-            (q) => `
-          <section class="q-card">
-            <div class="q-meta">${escapeHtml(q.type)}${
-              q.originalSourceBadge ? ` · [${escapeHtml(q.originalSourceBadge)}]` : ''
-            } · 교재: ${escapeHtml(q.sourceImage)}</div>
-            <div class="q-stem">${escapeHtml(q.stem)}</div>
-            <div class="q-passage">${escapeHtml(q.passage)}</div>
-            <ul class="q-choices">
-              ${(q.choices || []).map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
-            </ul>
-            <div class="q-answer">
-              <div><strong>정답:</strong> ${escapeHtml(q.answer)}</div>
-              <div class="q-exp"><strong>해설:</strong> ${escapeHtml(q.explanation)}</div>
-            </div>
-          </section>
-        `
-          )
-          .join('');
-
-        const docHtml = `<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <title>${escapeHtml(set.schoolName)} ${escapeHtml(set.term)} 영어 변형문제</title>
-  <style>
-    body {
-      font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
-      color: #0f172a;
-      margin: 28px;
-      line-height: 1.55;
-    }
-    .header {
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 12px;
-      margin-bottom: 20px;
-    }
-    .header h1 {
-      margin: 0 0 6px 0;
-      font-size: 20px;
-    }
-    .header p {
-      margin: 0;
-      font-size: 12px;
-      color: #475569;
-    }
-    .q-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      page-break-inside: avoid;
-    }
-    .q-meta {
-      font-size: 11px;
-      font-weight: 700;
-      color: #0369a1;
-      margin-bottom: 6px;
-    }
-    .q-stem {
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .q-passage {
-      background: #f8fafc;
-      border-left: 3px solid #0284c7;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      white-space: pre-line;
-      margin-bottom: 10px;
-    }
-    .q-choices {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 10px 0;
-      font-size: 12.5px;
-    }
-    .q-choices li {
-      margin-bottom: 3px;
-    }
-    .q-answer {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      color: #14532d;
-    }
-    .q-exp {
-      margin-top: 4px;
-    }
-    @media print {
-      body { margin: 14px; }
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <h1>${escapeHtml(set.schoolName)} · ${escapeHtml(set.term)} 영어 변형문제 (${set.questions.length}문항)</h1>
-    <p>반영 경향: ${escapeHtml(scopeLabel)} · 진도 교재: ${escapeHtml((set.materialNames || []).join(', '))}</p>
-    ${customPromptHtml}
-  </div>
-  ${questionsHtml}
-  <script>
-    window.onload = function () {
-      setTimeout(function () {
-        window.print();
-      }, 200);
-    };
-  <\/script>
-</body>
-</html>`;
-
-        printWindow.document.open();
-        printWindow.document.write(docHtml);
-        printWindow.document.close();
-        showToast('PDF 저장 창을 열었습니다. 대상에서 "PDF로 저장"을 선택해 주세요.', 'success');
-      }
-
-      // 이벤트 바인딩 초기화
-      function bindEvents() {
-        setupDropzone('examDropzone', 'examFileInput', 'exam');
-        setupDropzone('materialDropzone', 'materialFileInput', 'material');
-
-        document.getElementById('levelHighBtn')?.addEventListener('click', () => {
-          if (state.schoolLevel === 'high') return;
-          state.schoolLevel = 'high';
-          if (!HIGH_SCHOOLS.includes(state.selectedSchool)) {
-            state.selectedSchool = HIGH_SCHOOLS[0];
-          }
-          state.authorFilter = '__ALL__';
-          state.latestGeneratedSet = null;
-          persistState();
-          renderAll();
-        });
-
-        document.getElementById('levelMiddleBtn')?.addEventListener('click', () => {
-          if (state.schoolLevel === 'middle') return;
-          state.schoolLevel = 'middle';
-          if (!MIDDLE_SCHOOLS.includes(state.selectedSchool)) {
-            state.selectedSchool = MIDDLE_SCHOOLS[0];
-          }
-          state.authorFilter = '__ALL__';
-          state.latestGeneratedSet = null;
-          persistState();
-          renderAll();
-        });
-
-        // 빠른 문항 수 프리셋 버튼 (최대 100문항)
-        document.querySelectorAll('.preset-count-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const preset = parseInt(btn.getAttribute('data-preset-count') || '5', 10);
-            const clamped = Math.min(100, Math.max(1, preset));
-            const inputEl = document.getElementById('variantCountSelect');
-            if (inputEl) {
-              inputEl.value = String(clamped);
-            }
-          });
-        });
-
-        document.getElementById('tabAnalyzeBtn')?.addEventListener('click', () => {
-          state.activeTab = 'analyze';
-          renderTabs();
-        });
-
-        document.getElementById('tabGenerateBtn')?.addEventListener('click', () => {
-          state.activeTab = 'generate';
-          renderTabs();
-          renderFocusAuthorOptions();
-        });
-
-        // 시험지 분석 및 누적
-        document.getElementById('runExamAnalysisBtn')?.addEventListener('click', () => {
-          if (!state.pendingExamFiles.length) return;
-
-          const period = document.getElementById('examPeriodSelect')?.value || '최근 회차 내신 기출';
-          const rawAuthor = document.getElementById('examAuthorInput')?.value || '';
-          const schoolData = state.schools[state.selectedSchool];
-          const author = extractAuthorName(
-            rawAuthor,
-            state.pendingExamFiles.map((f) => f.name),
-            state.selectedSchool
-          );
-
-          const record = analyzeExamSheet(
-            state.selectedSchool,
-            period,
-            author,
-            state.pendingExamFiles,
-            schoolData.exams.length
-          );
-
-          schoolData.exams.push(record);
+        document.getElementById('runExamAnalysisBtn').addEventListener('click', () => {
+          const year = document.getElementById('examYearInput').value.trim() || '2026';
+          const term = document.getElementById('examPeriodSelect').value;
+          const period = `${year}년 ${term}`;
+          const author = document.getElementById('examAuthorInput').value.trim() || '출제자 미기재';
+          const count = state.pendingExamFiles.length;
+          state.schools[state.selectedSchool].exams.push({ id: `ex_${Date.now()}`, period, author, fileCount: count, createdAt: new Date().toLocaleString('ko-KR') });
           state.pendingExamFiles = [];
-          const authorInput = document.getElementById('examAuthorInput');
-          if (authorInput) authorInput.value = '';
-
           renderPendingQueue('exam');
           persistState();
           renderAll();
-
-          const repeatCount = getAuthorCounts(schoolData)[author] || 1;
-          if (repeatCount >= 2) {
-            showToast(
-              `${state.selectedSchool} 시험지 분석 완료! "${author}" 출제자가 총 ${repeatCount}회 확인되었습니다.`,
-              'success'
-            );
-          } else {
-            showToast(
-              `${state.selectedSchool} ${period} 시험지가 분석되어 축적되었습니다. (출제자: ${author})`,
-              'success'
-            );
-          }
+          showToast(`${state.selectedSchool} ${period} 기출 자료(${count}개)가 누적 저장되었습니다.`, 'success');
         });
 
-        // 변형문제 생성
-        document.getElementById('generateVariantsBtn')?.addEventListener('click', () => {
-          if (!state.pendingMaterialFiles.length) return;
-
-          const term = document.getElementById('targetExamTermSelect')?.value || '1학기 중간고사';
-          const authorScope = document.getElementById('focusAuthorSelect')?.value || '__ALL__';
-          const customPrompt = document.getElementById('customPromptInput')?.value || '';
-          const manualFallbackText = document.getElementById('manualPassageInput')?.value || '';
-          const countInput = document.getElementById('variantCountSelect');
-          const rawCount = parseInt(countInput?.value || '5', 10);
-          const count = Number.isNaN(rawCount) ? 5 : Math.min(100, Math.max(1, rawCount));
-          if (countInput) {
-            countInput.value = String(count);
-          }
-
-          const schoolData = state.schools[state.selectedSchool];
-          const trend = getAggregatedTrend(schoolData, authorScope);
-
-          if (!trend) {
-            showToast(
-              `${state.selectedSchool}에 축적된 기출 시험지가 아직 없어 기본 경향으로 생성합니다. 먼저 ① 탭에서 기출 시험지 사진을 올려주세요.`,
-              'warn'
-            );
-          }
-
-          const generatedSet = buildVariantQuestions(
-            state.selectedSchool,
-            term,
-            authorScope,
-            count,
-            state.pendingMaterialFiles,
-            trend,
-            customPrompt,
-            manualFallbackText
-          );
-
-          schoolData.generatedSets.push(generatedSet);
-          state.latestGeneratedSet = generatedSet;
+        document.getElementById('generateVariantsBtn').addEventListener('click', () => {
+          const term = document.getElementById('targetExamTermSelect').value;
+          const authorScope = document.getElementById('focusAuthorSelect').value;
+          const count = Math.min(100, Math.max(1, parseInt(document.getElementById('variantCountSelect').value || '5', 10)));
+          const customPrompt = document.getElementById('customPromptInput').value;
+          const manualText = document.getElementById('manualPassageInput').value;
+          const genSet = buildVariantQuestions(state.selectedSchool, term, authorScope, count, state.pendingMaterialFiles, customPrompt, manualText);
+          state.latestGeneratedSet = genSet;
+          state.schools[state.selectedSchool].generatedSets.push(genSet);
           state.showAnswers = false;
           persistState();
+          syncMirrorVariantJob(genSet);
           renderGeneratedVariants();
-          showToast(`${state.selectedSchool} ${term} 영어 변형문제 ${count}문항을 생성했습니다.`, 'success');
+          showToast(`${genSet.jobId} · 변형문제 ${count}문항 생성 및 미러 저장 완료!`, 'success');
         });
 
-        // 정답·해설 토글
-        document.getElementById('toggleAnswersBtn')?.addEventListener('click', () => {
-          state.showAnswers = !state.showAnswers;
-          renderGeneratedVariants();
-        });
-
-        // 전체 문항 복사
-        document.getElementById('copyVariantsBtn')?.addEventListener('click', () => {
-          const set = state.latestGeneratedSet;
-          if (!set || !set.questions?.length) return;
-
-          const headerLines = [];
-          if (set.customPrompt) {
-            headerLines.push(`[선생님 맞춤 출제 조건] ${set.customPrompt}`);
-            headerLines.push('');
-          }
-
-          const text =
-            headerLines.join('\n') +
-            set.questions
-              .map((q) => {
-                const originLine = q.originalSourceBadge ? `[원본문항] ${q.originalSourceBadge}` : null;
-                return [
-                  `${q.type}`,
-                  originLine,
-                  q.stem,
-                  '',
-                  q.passage,
-                  '',
-                  ...q.choices,
-                  `[정답] ${q.answer}`,
-                  `[해설] ${q.explanation}`,
-                ]
-                  .filter((line) => line !== null)
-                  .join('\n');
-              })
-              .join('\n\n----------------------------------------\n\n');
-
-          let copied = false;
-          try {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            copied = document.execCommand('copy');
-            document.body.removeChild(ta);
-          } catch (err) {
-            copied = false;
-          }
-
-          if (copied) {
-            showToast('생성된 변형문제와 정답·해설이 클립보드에 복사되었습니다.', 'success');
+        document.getElementById('toggleAnswersBtn').addEventListener('click', () => { state.showAnswers = !state.showAnswers; renderGeneratedVariants(); });
+        document.getElementById('downloadPdfBtn').addEventListener('click', () => exportVariantsToPdf(state.latestGeneratedSet));
+        document.getElementById('syncMirrorBtn').addEventListener('click', () => {
+          if (state.latestGeneratedSet) {
+            syncMirrorVariantJob(state.latestGeneratedSet);
+            showToast(`미러 DB 재동기화 완료 (${state.latestGeneratedSet.jobId})`, 'success');
           } else {
-            showToast('복사 권한이 제한된 환경입니다. 문항 영역을 직접 드래그해 복사해 주세요.', 'warn');
+            showToast('먼저 변형문제를 생성해 주세요.', 'warn');
           }
         });
-
-        // PDF 다운로드 버튼
-        document.getElementById('downloadPdfBtn')?.addEventListener('click', () => {
-          exportVariantsToPdf(state.latestGeneratedSet);
+        document.getElementById('copyVariantsBtn').addEventListener('click', () => {
+          if (!state.latestGeneratedSet) return;
+          const ta = document.createElement('textarea');
+          ta.value = state.latestGeneratedSet.questions.map((q) => `${q.type}\n${q.stem}\n${q.passage}\n${q.choices.join('\n')}\n정답: ${q.answer}`).join('\n\n');
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          showToast('전체 문항이 복사되었습니다.', 'success');
         });
-
-        // 선택 학교 초기화
-        document.getElementById('resetCurrentSchoolBtn')?.addEventListener('click', () => {
-          const targetSchool = state.selectedSchool;
-          state.schools[targetSchool] = createDefaultSchoolData(targetSchool);
-          state.authorFilter = '__ALL__';
-          state.latestGeneratedSet = null;
-          persistState();
-          renderAll();
-          showToast(`${targetSchool}의 축적된 시험지 및 생성 기록을 초기화했습니다.`, 'info');
+        document.getElementById('resetCurrentSchoolBtn').addEventListener('click', () => {
+          state.schools[state.selectedSchool] = createDefaultSchoolData(state.selectedSchool);
+          persistState(); renderAll(); showToast(`${state.selectedSchool} 기록이 초기화되었습니다.`, 'info');
         });
-
-        document.getElementById('toastCloseBtn')?.addEventListener('click', () => {
-          document.getElementById('toastBanner')?.classList.add('hidden');
-        });
+        document.getElementById('toastCloseBtn').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
       }
 
-      // 앱 시작
       restoreState();
       bindEvents();
       renderAll();
