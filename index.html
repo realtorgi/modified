@@ -142,6 +142,7 @@
             여기로 시험지·교재 사진 / PDF / 비디오를 한 번에 최대 15개 이상 드래그·업로드하면 즉시 접수(jobId 생성)됩니다
           </span>
         </div>
+        <div id="dropboxReceiptList" class="hidden rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-200 space-y-1"></div>
       </section>
 
       <!-- 중등부 / 고등부 및 대상 학교 선택 섹션 -->
@@ -914,55 +915,108 @@
         if (!arr.length) return;
         const loaded = [];
         for (const f of arr) {
-          const lower = f.name.toLowerCase();
-          const isPdf = f.type === 'application/pdf' || lower.endsWith('.pdf');
-          const isVideo = (f.type && f.type.startsWith('video/')) || /\.(mp4|mov|webm|avi|mkv)$/.test(lower);
-          const isImage = (f.type && f.type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|gif)$/.test(lower);
-          if (!isPdf && !isVideo && !isImage) continue;
-          const dataUrl = isImage && arr.length <= 15 ? await readFileAsDataUrl(f) : null;
+          const lower = (f.name || '').toLowerCase();
+          const mime = (f.type || '').toLowerCase();
+          const isPdf = mime.includes('pdf') || lower.endsWith('.pdf');
+          const isVideo = mime.startsWith('video/') || /\.(mp4|mov|webm|avi|mkv|m4v|3gp)$/.test(lower);
+          const isImage = mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|heif|bmp)$/.test(lower);
+          const isDocOrAllowed = isPdf || isVideo || isImage || !mime;
+          if (!isDocOrAllowed) continue;
+          let dataUrl = null;
+          if (isImage && arr.length <= 15) {
+            try { dataUrl = await readFileAsDataUrl(f); } catch { dataUrl = null; }
+          }
           const text = isPdf ? await extractTextFromPdfFile(f) : '';
-          loaded.push({ id: `${type}_${Date.now()}_${Math.random()}`, file: f, name: f.name, size: f.size, isPdf, isVideo, dataUrl, text });
+          loaded.push({
+            id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            file: f,
+            name: f.name || 'unnamed_file',
+            size: f.size || 0,
+            isPdf,
+            isVideo,
+            dataUrl,
+            text,
+          });
+        }
+        if (!loaded.length) {
+          showToast('지원되는 사진·PDF·비디오 파일을 선택해 주세요.', 'warn');
+          return;
         }
         if (type === 'exam') {
           state.pendingExamFiles.push(...loaded);
         } else {
           state.pendingMaterialFiles.push(...loaded);
           const firstText = loaded.find((x) => x.text)?.text || '';
-          if (firstText) document.getElementById('manualPassageInput').value = firstText.slice(0, 1200);
+          if (firstText) {
+            const manualEl = document.getElementById('manualPassageInput');
+            if (manualEl && !manualEl.value.trim()) manualEl.value = firstText.slice(0, 1200);
+          }
         }
         renderPendingQueue(type);
-        showToast(`총 ${loaded.length}개 파일(사진·PDF·비디오)이 큐에 추가되었습니다.`, 'success');
+        renderDropboxReceipt();
+        showToast(`총 ${loaded.length}개 파일이 접수되었습니다. (현재 대기 ${type === 'exam' ? state.pendingExamFiles.length : state.pendingMaterialFiles.length}개)`, 'success');
+      }
+
+      function renderDropboxReceipt() {
+        const box = document.getElementById('dropboxReceiptList');
+        if (!box) return;
+        const files = state.pendingMaterialFiles || [];
+        if (!files.length) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.innerHTML =
+          `<div class="flex items-center justify-between text-[11px] text-sky-300 font-semibold"><span>접수 완료 파일 (${files.length}개)</span><span>② 변형문제 탭에 연결됨</span></div>` +
+          files.slice(-6).map((f) => `<div class="truncate text-slate-300">• ${escapeHtml(f.name)}</div>`).join('');
       }
 
       function bindDrop(zoneId, inputId, type, isPortalBox = false) {
         const z = document.getElementById(zoneId);
         const inp = document.getElementById(inputId);
         if (!z || !inp) return;
-        z.addEventListener('click', () => inp.click());
+        z.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          inp.click();
+        });
         inp.addEventListener('change', (e) => {
+          const files = e.target.files;
+          if (!files || !files.length) return;
           if (isPortalBox) {
             state.currentJobId = generateJobId(state.selectedSchool);
-            document.getElementById('activeJobBadge').textContent = `jobId: ${state.currentJobId}`;
+            const badge = document.getElementById('activeJobBadge');
+            if (badge) badge.textContent = `jobId: ${state.currentJobId}`;
             state.activeTab = 'generate';
             renderTabs();
           }
-          handleFiles(e.target.files, type);
+          handleFiles(files, type);
           inp.value = '';
         });
-        ['dragenter', 'dragover'].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.add('dropzone-active'); }));
-        ['dragleave', 'drop'].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.remove('dropzone-active'); }));
+        ['dragenter', 'dragover'].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); z.classList.add('dropzone-active'); }));
+        ['dragleave'].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); z.classList.remove('dropzone-active'); }));
         z.addEventListener('drop', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          z.classList.remove('dropzone-active');
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (!files || !files.length) return;
           if (isPortalBox) {
             state.currentJobId = generateJobId(state.selectedSchool);
-            document.getElementById('activeJobBadge').textContent = `jobId: ${state.currentJobId}`;
+            const badge = document.getElementById('activeJobBadge');
+            if (badge) badge.textContent = `jobId: ${state.currentJobId}`;
             state.activeTab = 'generate';
             renderTabs();
           }
-          handleFiles(e.dataTransfer.files, type);
+          handleFiles(files, type);
         });
       }
 
       function bindEvents() {
+        // iframe/Preview 환경에서 파일 드롭 시 브라우저 기본 열기/차단 방지
+        window.addEventListener('dragover', (e) => { e.preventDefault(); }, false);
+        window.addEventListener('drop', (e) => { e.preventDefault(); }, false);
         bindDrop('portalDropboxZone', 'portalDropboxInput', 'material', true);
         bindDrop('examDropzone', 'examFileInput', 'exam');
         bindDrop('materialDropzone', 'materialFileInput', 'material');
