@@ -428,6 +428,15 @@
         return MIDDLE_SCHOOLS.includes(schoolName) ? 'middle' : 'high';
       }
 
+      // [신규] 파일명·추출 텍스트 기반 학교 자동 판별 (미확인 시 현재 선택 학교 유지)
+      function detectSchoolFromMeta(fileName, extractedText) {
+        const hay = `${fileName || ''} ${extractedText || ''}`.replace(/\s+/g, '');
+        for (const s of ALL_SCHOOLS) {
+          if (hay.includes(s)) return { school: s, autoDetected: true };
+        }
+        return { school: state.selectedSchool, autoDetected: false };
+      }
+
       function generateJobId(schoolName) {
         const d = new Date();
         const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -927,6 +936,7 @@
             try { dataUrl = await readFileAsDataUrl(f); } catch { dataUrl = null; }
           }
           const text = isPdf ? await extractTextFromPdfFile(f) : '';
+          const detected = detectSchoolFromMeta(f.name, text);
           loaded.push({
             id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             file: f,
@@ -936,11 +946,19 @@
             isVideo,
             dataUrl,
             text,
+            detectedSchool: detected.school,
+            autoDetectedSchool: detected.autoDetected,
           });
         }
         if (!loaded.length) {
           showToast('지원되는 사진·PDF·비디오 파일을 선택해 주세요.', 'warn');
           return;
+        }
+        const firstDetected = loaded.find((x) => x.autoDetectedSchool);
+        if (firstDetected) {
+          state.selectedSchool = firstDetected.detectedSchool;
+          state.schoolLevel = getSchoolLevel(firstDetected.detectedSchool);
+          renderSchoolSelector();
         }
         if (type === 'exam') {
           state.pendingExamFiles.push(...loaded);
@@ -968,8 +986,11 @@
         }
         box.classList.remove('hidden');
         box.innerHTML =
-          `<div class="flex items-center justify-between text-[11px] text-sky-300 font-semibold"><span>접수 완료 파일 (${files.length}개)</span><span>② 변형문제 탭에 연결됨</span></div>` +
-          files.slice(-6).map((f) => `<div class="truncate text-slate-300">• ${escapeHtml(f.name)}</div>`).join('');
+          `<div class="flex items-center justify-between text-[11px] text-sky-300 font-semibold"><span>접수 완료 파일 (${files.length}개) · 분류: ${escapeHtml(state.selectedSchool)}</span><span>② 변형문제 탭에 연결됨</span></div>` +
+          files.slice(-6).map((f) => {
+            const tag = f.autoDetectedSchool ? `자동인식:${f.detectedSchool}` : `현재선택:${state.selectedSchool}(확인권장)`;
+            return `<div class="truncate text-slate-300">• ${escapeHtml(f.name)} <span class="text-[10px] text-amber-300">[${escapeHtml(tag)}]</span></div>`;
+          }).join('');
       }
 
       function bindDrop(zoneId, inputId, type, isPortalBox = false) {
