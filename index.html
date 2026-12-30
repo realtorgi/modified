@@ -322,14 +322,64 @@
               <textarea id="customPromptInput" rows="2" placeholder="예: 매력적 오답 2개 강화, 서술형 조건 영작 비중 높임 등" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500"></textarea>
             </div>
             <div id="pendingMaterialQueue" class="space-y-2.5 hidden"></div>
-            <div id="manualPassageFallbackBox" class="hidden rounded-2xl bg-slate-950/90 border border-amber-500/40 p-4 space-y-2">
+            <div id="manualPassageFallbackBox" class="rounded-2xl bg-slate-950/90 border border-amber-500/40 p-4 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <label for="manualPassageInput" class="text-xs font-bold text-amber-300">원본 지문 직접 입력 · 보정용</label>
-                <span id="extractedPassageSummary" class="text-[11px] text-slate-400"></span>
+                <label for="manualPassageInput" class="text-xs font-bold text-amber-300">원본 지문 직접 입력 · 추출 결과 확인</label>
+                <div class="flex items-center gap-2">
+                  <span id="extractedPassageSummary" class="text-[11px] text-slate-400"></span>
+                  <button id="clearManualPassageBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-300 border border-slate-700 cursor-pointer">원문 비우기</button>
+                </div>
               </div>
-              <textarea id="manualPassageInput" rows="3" placeholder="스캔본이거나 특정 지문을 직접 넣고 싶다면 여기에 붙여넣으세요." class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+              <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input id="replacePassageOnUpload" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500" checked />
+                <span>새 자료 업로드 시 이전 업로드 파일·추출 원문을 교체 (자료 섞임 방지)</span>
+              </label>
+              <textarea id="manualPassageInput" rows="4" placeholder="스캔본이거나 특정 지문을 직접 넣고 싶다면 여기에 붙여넣으세요. 파일 업로드 시 추출된 원문이 표시됩니다." class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
             </div>
-            <button id="generateVariantsBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer disabled:opacity-40" disabled>
+            <!-- AI 연결 설정 (브라우저 localStorage 전용 저장 · 코드에 키 저장 없음) -->
+            <div id="aiConnectionCard" class="rounded-2xl bg-slate-950/90 border border-indigo-500/40 overflow-hidden">
+              <div class="px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-indigo-300">Gemini AI 변형문제 생성 연결</span>
+                  <span id="aiStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">미연결</span>
+                </div>
+                <button id="aiSettingsToggleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 cursor-pointer">설정 열기</button>
+              </div>
+              <div id="aiSettingsPanel" class="hidden px-4 pb-4 pt-3 border-t border-slate-800 space-y-2.5">
+                <p class="text-[11px] text-emerald-300 leading-relaxed">입력한 API 키·프록시 주소는 <strong>이 브라우저 localStorage에만 저장</strong>되며 코드에 포함되지 않습니다. (<code>pattern</code> 앱과 같은 저장 키를 공유해 이미 설정돼 있으면 자동 연동됩니다.)</p>
+                <div class="space-y-1">
+                  <label for="aiGeminiKeyInput" class="block text-[11px] font-semibold text-slate-300">Gemini API 키 (직접 연결용)</label>
+                  <input id="aiGeminiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="space-y-1">
+                    <label for="aiProxyUrlInput" class="block text-[11px] font-semibold text-slate-300">보안 프록시 URL (선택)</label>
+                    <input id="aiProxyUrlInput" type="url" placeholder="https://....workers.dev" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="aiAdminTokenInput" class="block text-[11px] font-semibold text-slate-300">프록시 토큰 (선택)</label>
+                    <input id="aiAdminTokenInput" type="password" placeholder="ADMIN_TOKEN" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <label for="aiModelInput" class="block text-[11px] font-semibold text-slate-300">모델명</label>
+                  <input id="aiModelInput" type="text" list="aiModelList" value="gemini-2.5-flash" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400" />
+                  <datalist id="aiModelList">
+                    <option value="gemini-2.5-flash"></option>
+                    <option value="gemini-2.5-pro"></option>
+                    <option value="gemini-2.5-flash-lite"></option>
+                    <option value="gemini-helium"></option>
+                  </datalist>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap pt-1">
+                  <button id="aiSaveBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">저장</button>
+                  <button id="aiTestBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">연결 테스트</button>
+                  <button id="aiClearBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 text-xs font-semibold cursor-pointer">설정 삭제</button>
+                </div>
+                <p id="aiTestResult" class="hidden text-[11px] font-semibold rounded-lg px-2.5 py-1.5 border"></p>
+              </div>
+            </div>
+            <button id="generateVariantsBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer disabled:opacity-40">
               분석된 출제 경향 반영해 변형문제 생성
             </button>
           </div>
@@ -522,6 +572,245 @@
         if (db && currentUser) syncSchoolToCloud(schoolName);
       }
 
+      // [AI 연결 설정] pattern/index.html과 동일한 localStorage 키 공유
+      const AI_SETTINGS_KEY = 'seattle_english_ai_connection_v1';
+      const AI_DEFAULT_MODEL = 'gemini-2.5-flash';
+      const AI_REQUEST_TIMEOUT_MS = 120000;
+
+      function loadAiSettings() {
+        const defaults = { proxyUrl: '', adminToken: '', geminiApiKey: '', model: AI_DEFAULT_MODEL };
+        try {
+          const parsed = safeParse(localStorage.getItem(AI_SETTINGS_KEY));
+          if (parsed && typeof parsed === 'object') {
+            return {
+              proxyUrl: String(parsed.proxyUrl || '').trim(),
+              adminToken: String(parsed.adminToken || '').trim(),
+              geminiApiKey: String(parsed.geminiApiKey || '').trim(),
+              model: String(parsed.model || AI_DEFAULT_MODEL).trim() || AI_DEFAULT_MODEL,
+            };
+          }
+        } catch {}
+        return defaults;
+      }
+
+      function getAiMode(settings = loadAiSettings()) {
+        if (settings.proxyUrl) return 'proxy';
+        if (settings.geminiApiKey) return 'direct';
+        return 'none';
+      }
+
+      function refreshAiUi() {
+        const settings = loadAiSettings();
+        const mode = getAiMode(settings);
+        const badge = document.getElementById('aiStatusBadge');
+        if (badge) {
+          if (mode === 'proxy') {
+            badge.textContent = `프록시 연결됨 (${settings.model})`;
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          } else if (mode === 'direct') {
+            badge.textContent = `API 키 연결됨 (${settings.model})`;
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+          } else {
+            badge.textContent = '미연결';
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700';
+          }
+        }
+        const kEl = document.getElementById('aiGeminiKeyInput');
+        const pEl = document.getElementById('aiProxyUrlInput');
+        const tEl = document.getElementById('aiAdminTokenInput');
+        const mEl = document.getElementById('aiModelInput');
+        if (kEl) kEl.value = settings.geminiApiKey;
+        if (pEl) pEl.value = settings.proxyUrl;
+        if (tEl) tEl.value = settings.adminToken;
+        if (mEl) mEl.value = settings.model;
+      }
+
+      function showAiTestResult(ok, msg) {
+        const el = document.getElementById('aiTestResult');
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.textContent = msg;
+        el.className = ok
+          ? 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 border bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+          : 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 border bg-rose-950/50 border-rose-500/40 text-rose-200';
+      }
+
+      async function callGeminiRaw(settings, payload, timeoutMs = AI_REQUEST_TIMEOUT_MS) {
+        const mode = getAiMode(settings);
+        if (mode === 'none') {
+          const err = new Error('AI 연결 설정이 되어 있지 않습니다.');
+          err.code = 'AI_NOT_CONFIGURED';
+          throw err;
+        }
+        const model = String(settings.model || AI_DEFAULT_MODEL).trim() || AI_DEFAULT_MODEL;
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), timeoutMs);
+        let url;
+        let opts;
+        if (mode === 'proxy') {
+          url = settings.proxyUrl;
+          const headers = { 'Content-Type': 'application/json' };
+          if (settings.adminToken) headers['X-Admin-Token'] = settings.adminToken;
+          opts = { method: 'POST', headers, body: JSON.stringify({ model, payload }), signal: controller.signal };
+        } else {
+          url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.geminiApiKey)}`;
+          opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller.signal };
+        }
+        let res;
+        try {
+          res = await fetch(url, opts);
+        } catch (e) {
+          clearTimeout(tid);
+          throw new Error(e?.name === 'AbortError' ? `AI 응답 시간 초과 (${Math.round(timeoutMs / 1000)}초)` : `AI 연결 실패: ${e?.message || e}`);
+        }
+        clearTimeout(tid);
+        const text = await res.text().catch(() => '');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch {}
+        if (!res.ok) {
+          const msg = data?.error?.message || data?.message || text.slice(0, 200) || `HTTP ${res.status}`;
+          throw new Error(`AI 오류 (${res.status}): ${msg}`);
+        }
+        return data;
+      }
+
+      function extractJsonFromGeminiResponse(data) {
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const raw = parts.map((p) => p?.text || '').join('\n').trim();
+        if (!raw) throw new Error('AI 응답이 비어 있습니다.');
+        const stripped = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const start = stripped.indexOf('{');
+        const end = stripped.lastIndexOf('}');
+        if (start === -1 || end === -1 || end <= start) {
+          throw new Error('AI 응답을 JSON으로 해석하지 못했습니다.');
+        }
+        return JSON.parse(stripped.slice(start, end + 1));
+      }
+
+      function dataUrlToInlinePart(dataUrl) {
+        const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+        if (!m) return null;
+        return { inlineData: { mimeType: m[1], data: m[2] } };
+      }
+
+      async function generateVariantsWithAi({ schoolName, term, category, authorScope, count, files, customPrompt, manualText, weights }) {
+        const settings = loadAiSettings();
+        const mode = getAiMode(settings);
+        if (mode === 'none') {
+          const err = new Error('AI 미연결');
+          err.code = 'AI_NOT_CONFIGURED';
+          throw err;
+        }
+        const jobId = state.currentJobId || generateJobId(schoolName);
+        const fileNames = (files || []).map((f) => f.name);
+        const textSections = [];
+        if ((manualText || '').trim()) {
+          textSections.push(`[현재 입력/추출된 원문 지문]\n${manualText.trim()}`);
+        }
+        (files || []).forEach((f) => {
+          if ((f.text || '').trim()) {
+            textSections.push(`[파일: ${f.name}]\n${f.text.trim()}`);
+          }
+        });
+        const imageParts = (files || [])
+          .filter((f) => f.dataUrl)
+          .slice(0, 10)
+          .map((f) => ({ name: f.name, part: dataUrlToInlinePart(f.dataUrl) }))
+          .filter((x) => x.part);
+
+        if (!textSections.length && !imageParts.length) {
+          throw new Error('업로드된 파일에서 원문 텍스트나 이미지를 찾지 못했습니다. 지문을 직접 입력하거나 이미지·PDF를 다시 올려 주세요.');
+        }
+
+        const BATCH_SIZE = 10;
+        const allQuestions = [];
+        const totalBatches = Math.ceil(count / BATCH_SIZE);
+
+        for (let b = 0; b < totalBatches; b++) {
+          const batchCount = Math.min(BATCH_SIZE, count - allQuestions.length);
+          const startNum = allQuestions.length + 1;
+          const endNum = startNum + batchCount - 1;
+          const systemInstruction = [
+            '당신은 한국 중·고등학교 영어 내신 변형문제 전문 출제위원입니다.',
+            '반드시 아래 제공된 [업로드 원문 지문]과 [첨부 이미지] 안의 실제 영어 본문 내용만 근거로 출제하세요.',
+            '원문에 없는 다른 지문, 임의의 주제, 가짜 예시 문장을 절대 지어내지 마세요.',
+            '모든 문항은 반드시 5지선다 객관식(또는 서술형)으로 완성도 높게 작성하고, 정답과 해설을 정확히 제시하세요.',
+            '오직 유효한 JSON 객체만 출력하세요. 마크다운 설명문은 넣지 마세요.',
+          ].join('\n');
+
+          const prompt = [
+            `학교: ${schoolName}`,
+            `시험 회차: ${term}`,
+            `자료 유형: ${category}`,
+            `반영 출제자 범위: ${authorScope === '__ALL__' ? '학교 전체 누적 경향' : authorScope}`,
+            `출제 영역 비중 참고: 어법 ${weights.grammar}%, 어휘 ${weights.vocabulary}%, 독해/추론 ${weights.inference}%, 서술형 ${weights.descriptive}%`,
+            `이번에 생성할 문항: ${startNum}번 ~ ${endNum}번 (총 ${batchCount}문항, 전체 목표 ${count}문항 중 ${b + 1}/${totalBatches} 묶음)`,
+            customPrompt ? `원장님 추가 요청사항: ${customPrompt}` : '',
+            '',
+            `첨부 파일명: ${fileNames.length ? fileNames.join(', ') : '(직접 입력 원문)'}`,
+            textSections.length ? textSections.join('\n\n') : '(첨부 이미지의 영어 지문을 직접 판독해서 출제하세요.)',
+            '',
+            '아래 JSON 스키마로만 응답하세요:',
+            '{"questions":[{"type":"어법·어휘 / 빈칸 추론 / 내용 일치 / 순서·삽입 / 서술형 등","sourceImage":"참고한 파일명 또는 직접 입력 원문","stem":"발문(한국어)","passage":"변형된 실제 원문 지문(밑줄/빈칸/보기 등 포함)","choices":["① ...","② ...","③ ...","④ ...","⑤ ..."],"answer":"정답","explanation":"한국어 상세 해설"}]}',
+            '서술형 문항은 choices를 ["※ 서술형 문항입니다. 조건에 맞게 답안을 작성하세요."]로 작성하세요.',
+          ].filter(Boolean).join('\n');
+
+          const parts = [{ text: prompt }];
+          imageParts.forEach((img) => {
+            parts.push({ text: `[첨부 이미지: ${img.name}]` });
+            parts.push(img.part);
+          });
+
+          const payload = {
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              temperature: 0.4,
+              responseMimeType: 'application/json',
+            },
+          };
+
+          const rawResp = await callGeminiRaw(settings, payload);
+          const parsed = extractJsonFromGeminiResponse(rawResp);
+          const batchQs = Array.isArray(parsed?.questions) ? parsed.questions : [];
+          if (!batchQs.length) {
+            throw new Error(`AI가 ${startNum}~${endNum}번 문항을 생성하지 못했습니다.`);
+          }
+          batchQs.slice(0, batchCount).forEach((q, idx) => {
+            const num = allQuestions.length + 1;
+            const rawType = String(q?.type || '변형문제').trim();
+            allQuestions.push({
+              id: `vq_ai_${Date.now()}_${num}_${idx}`,
+              type: /^\d+번/.test(rawType) ? rawType : `${num}번 · ${rawType} (${category})`,
+              category,
+              sourceImage: String(q?.sourceImage || fileNames[0] || '직접 입력 원문').trim(),
+              hasRealSource: true,
+              generatedBy: 'ai',
+              stem: String(q?.stem || '').trim(),
+              passage: String(q?.passage || '').trim(),
+              choices: Array.isArray(q?.choices) ? q.choices.map((c) => String(c)) : [],
+              answer: String(q?.answer || '').trim(),
+              explanation: String(q?.explanation || '').trim(),
+            });
+          });
+        }
+
+        return {
+          id: `vset_${Date.now()}`,
+          jobId,
+          schoolName,
+          term,
+          category,
+          authorScope,
+          customPrompt,
+          materialNames: fileNames.length ? fileNames : ['직접 입력 원문'],
+          generatedBy: 'ai',
+          model: settings.model,
+          createdAt: new Date().toLocaleString('ko-KR'),
+          questions: allQuestions,
+        };
+      }
+
       function restoreState() {
         try {
           const saved = safeParse(localStorage.getItem('SEA_SCHOOL_STATE'));
@@ -534,13 +823,20 @@
               if (saved.schools[s]) state.schools[s] = saved.schools[s];
             });
           }
+          const schoolSets = state.schools[state.selectedSchool]?.generatedSets || [];
           const latest = safeParse(localStorage.getItem('SEA_LATEST_VARIANT_SET'));
-          if (latest && Array.isArray(latest.questions) && latest.questions.length > 0) {
+          if (latest && latest.schoolName === state.selectedSchool && Array.isArray(latest.questions) && latest.questions.length > 0) {
             state.latestGeneratedSet = latest;
             state.currentJobId = latest.jobId || null;
-            const badge = document.getElementById('activeJobBadge');
-            if (badge && state.currentJobId) badge.textContent = `jobId: ${state.currentJobId}`;
+          } else if (schoolSets.length > 0) {
+            state.latestGeneratedSet = schoolSets[schoolSets.length - 1];
+            state.currentJobId = state.latestGeneratedSet?.jobId || null;
+          } else {
+            state.latestGeneratedSet = null;
+            state.currentJobId = null;
           }
+          const badge = document.getElementById('activeJobBadge');
+          if (badge) badge.textContent = state.currentJobId ? `jobId: ${state.currentJobId}` : 'jobId: -';
         } catch {}
       }
 
@@ -698,40 +994,36 @@
             answer = '원문 확인 필요';
             explanation = '임의의 예시 지문 대신 실제 업로드 자료 기반 출제를 보장하기 위해 생성을 보류했습니다.';
           } else if (modeIdx === 0) {
-            type = `${i + 1}번 · 어법·어휘 확인 (${category})`;
-            stem = `[${schoolName} · ${term} · ${category}] 다음은 업로드 자료(${srcName})의 원문 발췌입니다. 밑줄 친 핵심 표현 [${targetWord}]의 쓰임과 문맥을 검토하시오.`;
+            type = `${i + 1}번 · 어법·어휘 점검 (${category})`;
+            stem = `[${schoolName} · ${term} · ${category}] 다음 업로드 자료(${srcName})의 원문 발췌에서 핵심 표현 [${targetWord}]의 쓰임과 문맥을 점검하시오.`;
             passage = rawPassage + (customPrompt ? `\n\n[맞춤 조건] ${customPrompt}` : '');
             const pool = uniqueWords.slice(0, 5);
-            while (pool.length < 5) pool.push('passage');
-            choices = pool.map((w, idx) => `${['①', '②', '③', '④', '⑤'][idx]} ${w}`);
+            choices = pool.length >= 2
+              ? pool.map((w, idx) => `${['①', '②', '③', '④', '⑤'][idx]} ${w}`)
+              : ['※ 원문에서 추출된 단어가 부족합니다. AI 연결 설정 후 생성하면 실제 5지선다 문항으로 출제됩니다.'];
             answer = `원문 핵심 어휘: ${targetWord}`;
-            explanation = `업로드된 "${srcName}" 본문에서 추출한 실제 문장과 어휘(${targetWord})를 기준으로 구성했습니다.`;
+            explanation = `AI 미연결 상태의 기본 로컬 추출 결과입니다. 업로드된 "${srcName}" 본문에서 실제 추출한 어휘(${targetWord})만 사용했습니다.`;
           } else if (modeIdx === 1) {
-            type = `${i + 1}번 · 빈칸 복원·추론 (${category})`;
+            type = `${i + 1}번 · 빈칸 복원 (${category})`;
             const blanked = keySentence.replace(new RegExp(`\\b${targetWord}\\b`, 'i'), '________');
-            stem = `[${schoolName} · ${term} · ${category}] 다음 원문 문장의 빈칸에 들어갈 알맞은 표현을 고르시오.`;
+            stem = `[${schoolName} · ${term} · ${category}] 다음 원문 문장의 빈칸에 들어갈 알맞은 단어를 원문에서 찾거나 고르시오.`;
             passage = (blanked !== keySentence ? blanked : `${rawPassage}\n\n[핵심 문장] ________`) + (customPrompt ? `\n\n[맞춤 조건] ${customPrompt}` : '');
             const distractors = uniqueWords.filter((w) => w !== targetWord).slice(0, 4);
             const opts = [targetWord, ...distractors];
-            while (opts.length < 5) opts.push('meaning');
-            choices = opts.map((w, idx) => `${['①', '②', '③', '④', '⑤'][idx]} ${w}`);
-            answer = `① ${targetWord}`;
-            explanation = `원문 문장("${keySentence}")의 실제 단어 "${targetWord}"를 정답 근거로 삼았습니다.`;
+            choices = opts.length >= 2
+              ? opts.map((w, idx) => `${['①', '②', '③', '④', '⑤'][idx]} ${w}`)
+              : ['※ 원문 단어가 부족해 선지를 구성할 수 없습니다. AI 연결 설정 후 다시 생성해 주세요.'];
+            answer = opts.length >= 2 ? `① ${targetWord}` : targetWord;
+            explanation = `AI 미연결 상태의 기본 로컬 추출 결과입니다. 원문 문장("${keySentence}")의 실제 단어 "${targetWord}"를 정답으로 삼았습니다.`;
           } else if (modeIdx === 2) {
-            type = `${i + 1}번 · 문맥·내용 일치 (${category})`;
-            stem = `[${schoolName} · ${term} · ${category}] 업로드된 자료(${srcName})의 원문 내용을 바탕으로 옳은 진술을 고르시오.`;
+            type = `${i + 1}번 · 핵심 문장 확인 (${category})`;
+            stem = `[${schoolName} · ${term} · ${category}] 업로드된 자료(${srcName})의 원문 핵심 문장을 읽고 내용을 정리하시오.`;
             passage = rawPassage + (customPrompt ? `\n\n[맞춤 조건] ${customPrompt}` : '');
-            choices = [
-              `① 원문은 "${keySentence.slice(0, 80)}"의 핵심 내용을 다룬다.`,
-              '② 원문과 무관한 외부 주제만 서술한다.',
-              '③ 인과관계가 반대로 뒤집혀 있다.',
-              '④ 제시된 조건과 모순된다.',
-              '⑤ 본문에 언급된 사실이 아니다.',
-            ];
-            answer = '①';
-            explanation = `원문(${srcName})의 실제 발췌 문장을 기준으로 구성한 문항입니다.`;
+            choices = ['※ AI 미연결 상태에서는 고정 더미 선지를 만들지 않습니다. 상단 [Gemini AI 변형문제 생성 연결]에서 API 키를 설정해 주세요.'];
+            answer = keySentence;
+            explanation = `원문(${srcName})의 실제 발췌 문장만 표시했습니다.`;
           } else {
-            type = `${i + 1}번 · 서술형 원문 기반 영작 (${category})`;
+            type = `${i + 1}번 · 서술형 원문 영작 (${category})`;
             const tokens = keySentence.replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean).slice(0, 12);
             stem = `[${schoolName} · ${term} · ${category}] 다음 원문 발췌를 참고해 핵심 문장을 완성하시오.`;
             passage = rawPassage + `\n\n<단어 힌트> [ ${tokens.join(' / ')} ]` + (customPrompt ? `\n\n[맞춤 조건] ${customPrompt}` : '');
@@ -838,6 +1130,11 @@
         grid.querySelectorAll('.school-select-btn').forEach((b) => b.addEventListener('click', () => {
           state.selectedSchool = b.getAttribute('data-school');
           state.schoolLevel = getSchoolLevel(state.selectedSchool);
+          const schoolSets = state.schools[state.selectedSchool]?.generatedSets || [];
+          state.latestGeneratedSet = schoolSets.length ? schoolSets[schoolSets.length - 1] : null;
+          state.currentJobId = state.latestGeneratedSet?.jobId || null;
+          const badge = document.getElementById('activeJobBadge');
+          if (badge) badge.textContent = state.currentJobId ? `jobId: ${state.currentJobId}` : 'jobId: -';
           persistState();
           renderAll();
         }));
@@ -889,11 +1186,17 @@
         document.getElementById('toggleAnswersBtn')?.classList.toggle('hidden', !hasSet);
         document.getElementById('copyVariantsBtn')?.classList.toggle('hidden', !hasSet);
         document.getElementById('downloadPdfBtn')?.classList.toggle('hidden', !hasSet);
-        if (!hasSet) return;
         const titleEl = document.getElementById('generatedOutputTitle');
         const subEl = document.getElementById('generatedOutputSubtitle');
+        if (!hasSet) {
+          if (titleEl) titleEl.textContent = `${state.selectedSchool} 영어 변형문제`;
+          if (subEl) subEl.textContent = '왼쪽에서 자료를 올리거나 원문을 입력한 뒤 변형문제 생성을 눌러주세요.';
+          c.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-8 text-center text-slate-400 text-sm">현재 선택된 학교에 생성된 변형문제가 없습니다. 자료를 올리고 생성 버튼을 눌러 보세요.</div>';
+          return;
+        }
+        const genBadge = set.generatedBy === 'ai' ? ` · AI(${set.model || 'Gemini'})` : ' · 로컬 기본 추출';
         if (titleEl) titleEl.textContent = `${set.schoolName} · ${set.term} 영어 변형문제 (${set.questions.length}문항)`;
-        if (subEl) subEl.textContent = `접수번호: ${set.jobId || '-'} · 유형: ${set.category || '교과서'} · 자료 ${set.materialNames?.length || 0}건 기반`;
+        if (subEl) subEl.textContent = `접수번호: ${set.jobId || '-'} · 유형: ${set.category || '교과서'} · 자료 ${set.materialNames?.length || 0}건 기반${genBadge}`;
         c.innerHTML = set.questions.map((q) => `
           <article class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -908,24 +1211,65 @@
         `).join('');
       }
 
+      function syncManualPassageFromPendingFiles() {
+        const manualEl = document.getElementById('manualPassageInput');
+        const sumEl = document.getElementById('extractedPassageSummary');
+        const combinedText = (state.pendingMaterialFiles || []).map((x) => (x.text || '').trim()).filter(Boolean).join('\n\n');
+        if (manualEl) manualEl.value = combinedText;
+        if (sumEl) {
+          sumEl.textContent = combinedText ? `원문 ${combinedText.length}자 추출 완료` : (state.pendingMaterialFiles.length ? '텍스트 미추출 (AI가 이미지 직접 판독 또는 직접 입력 가능)' : '');
+        }
+      }
+
       function renderPendingQueue(type) {
         const isE = type === 'exam';
         const files = isE ? state.pendingExamFiles : state.pendingMaterialFiles;
         const box = document.getElementById(isE ? 'pendingExamQueue' : 'pendingMaterialQueue');
         const btn = document.getElementById(isE ? 'runExamAnalysisBtn' : 'generateVariantsBtn');
-        if (btn) btn.disabled = files.length === 0;
+        if (btn && isE) btn.disabled = files.length === 0;
         if (!box) return;
         box.classList.toggle('hidden', files.length === 0);
-        if (!isE) document.getElementById('manualPassageFallbackBox')?.classList.toggle('hidden', files.length === 0);
-        box.innerHTML = `<div class="text-[11px] font-semibold text-sky-300 mb-1">대기 파일: 총 ${files.length}개</div>` +
-          files.map((f) => {
+        if (!files.length) { box.innerHTML = ''; return; }
+        box.innerHTML =
+          `<div class="flex items-center justify-between text-[11px] font-semibold text-sky-300 mb-1">
+            <span>대기 파일: 총 ${files.length}개</span>
+            <button type="button" data-clear-queue="${type}" class="px-2 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40 cursor-pointer">전체 비우기</button>
+          </div>` +
+          files.map((f, idx) => {
             const badge = f.isVideo
               ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold shrink-0">VIDEO</span>'
               : f.isPdf
               ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold shrink-0">PDF</span>'
               : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">IMG</span>';
-            return `<div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs"><div class="flex items-center gap-2 min-w-0">${badge}<span class="truncate text-slate-200">${escapeHtml(f.name)}</span></div><span class="text-sky-400 shrink-0">${Math.max(1, Math.round(f.size / 1024))} KB</span></div>`;
+            return `<div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">${badge}<span class="truncate text-slate-200">${escapeHtml(f.name)}</span></div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sky-400">${Math.max(1, Math.round(f.size / 1024))} KB</span>
+                <button type="button" data-remove-queue="${type}" data-remove-idx="${idx}" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-900 text-slate-300 hover:text-white cursor-pointer" title="이 파일 제거">×</button>
+              </div>
+            </div>`;
           }).join('');
+        box.querySelector('[data-clear-queue]')?.addEventListener('click', () => {
+          if (isE) state.pendingExamFiles = [];
+          else {
+            state.pendingMaterialFiles = [];
+            syncManualPassageFromPendingFiles();
+            renderDropboxReceipt();
+          }
+          renderPendingQueue(type);
+        });
+        box.querySelectorAll('[data-remove-queue]').forEach((rmBtn) => {
+          rmBtn.addEventListener('click', () => {
+            const idx = parseInt(rmBtn.getAttribute('data-remove-idx'), 10);
+            if (isE) state.pendingExamFiles.splice(idx, 1);
+            else {
+              state.pendingMaterialFiles.splice(idx, 1);
+              syncManualPassageFromPendingFiles();
+              renderDropboxReceipt();
+            }
+            renderPendingQueue(type);
+          });
+        });
       }
 
       function renderAll() {
@@ -991,18 +1335,13 @@
         if (type === 'exam') {
           state.pendingExamFiles.push(...loaded);
         } else {
-          state.pendingMaterialFiles.push(...loaded);
-          const combinedText = loaded.map((x) => x.text).filter(Boolean).join('\n\n');
-          const manualEl = document.getElementById('manualPassageInput');
-          if (manualEl && combinedText) {
-            manualEl.value = manualEl.value.trim()
-              ? `${manualEl.value.trim()}\n\n${combinedText.slice(0, 2500)}`
-              : combinedText.slice(0, 2500);
+          const replaceMode = document.getElementById('replacePassageOnUpload')?.checked !== false;
+          if (replaceMode) {
+            state.pendingMaterialFiles = [...loaded];
+          } else {
+            state.pendingMaterialFiles.push(...loaded);
           }
-          const sumEl = document.getElementById('extractedPassageSummary');
-          if (sumEl) {
-            sumEl.textContent = combinedText ? `원문 ${combinedText.length}자 추출 완료` : '텍스트 미추출 (직접 입력 가능)';
-          }
+          syncManualPassageFromPendingFiles();
         }
         renderPendingQueue(type);
         renderDropboxReceipt();
@@ -1112,20 +1451,121 @@
           showToast(`${state.selectedSchool} ${period} 기출 자료(${count}개)가 누적 저장되었습니다.`, 'success');
         });
 
-        document.getElementById('generateVariantsBtn').addEventListener('click', () => {
+        document.getElementById('clearManualPassageBtn')?.addEventListener('click', () => {
+          const el = document.getElementById('manualPassageInput');
+          if (el) el.value = '';
+          const sumEl = document.getElementById('extractedPassageSummary');
+          if (sumEl) sumEl.textContent = '';
+          showToast('입력된 원문 텍스트를 비웠습니다.', 'info');
+        });
+
+        document.getElementById('aiSettingsToggleBtn')?.addEventListener('click', () => {
+          const panel = document.getElementById('aiSettingsPanel');
+          const btn = document.getElementById('aiSettingsToggleBtn');
+          if (!panel) return;
+          const hidden = panel.classList.toggle('hidden');
+          if (btn) btn.textContent = hidden ? '설정 열기' : '설정 닫기';
+        });
+
+        document.getElementById('aiSaveBtn')?.addEventListener('click', () => {
+          const next = {
+            geminiApiKey: document.getElementById('aiGeminiKeyInput')?.value.trim() || '',
+            proxyUrl: document.getElementById('aiProxyUrlInput')?.value.trim() || '',
+            adminToken: document.getElementById('aiAdminTokenInput')?.value.trim() || '',
+            model: document.getElementById('aiModelInput')?.value.trim() || AI_DEFAULT_MODEL,
+          };
+          try {
+            localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(next));
+            refreshAiUi();
+            showAiTestResult(true, '설정을 이 브라우저에 저장했습니다.');
+          } catch {
+            showAiTestResult(false, 'localStorage 저장에 실패했습니다.');
+          }
+        });
+
+        document.getElementById('aiClearBtn')?.addEventListener('click', () => {
+          try { localStorage.removeItem(AI_SETTINGS_KEY); } catch {}
+          refreshAiUi();
+          showAiTestResult(true, '저장된 AI 연결 설정을 삭제했습니다.');
+        });
+
+        document.getElementById('aiTestBtn')?.addEventListener('click', async () => {
+          const btn = document.getElementById('aiTestBtn');
+          const tempSettings = {
+            geminiApiKey: document.getElementById('aiGeminiKeyInput')?.value.trim() || '',
+            proxyUrl: document.getElementById('aiProxyUrlInput')?.value.trim() || '',
+            adminToken: document.getElementById('aiAdminTokenInput')?.value.trim() || '',
+            model: document.getElementById('aiModelInput')?.value.trim() || AI_DEFAULT_MODEL,
+          };
+          if (getAiMode(tempSettings) === 'none') {
+            showAiTestResult(false, 'Gemini API 키 또는 보안 프록시 URL을 먼저 입력하세요.');
+            return;
+          }
+          if (btn) { btn.disabled = true; btn.textContent = '테스트 중...'; }
+          try {
+            await callGeminiRaw(tempSettings, { contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }] }, 25000);
+            showAiTestResult(true, `연결 성공 (${tempSettings.model}) — [저장]을 눌러 확정하세요.`);
+          } catch (e) {
+            showAiTestResult(false, e?.message || '연결 실패');
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '연결 테스트'; }
+          }
+        });
+
+        document.getElementById('generateVariantsBtn').addEventListener('click', async () => {
+          const btn = document.getElementById('generateVariantsBtn');
           const term = document.getElementById('targetExamTermSelect').value;
           const authorScope = document.getElementById('focusAuthorSelect').value;
           const count = Math.min(100, Math.max(1, parseInt(document.getElementById('variantCountSelect').value || '5', 10)));
           const customPrompt = document.getElementById('customPromptInput').value;
           const manualText = document.getElementById('manualPassageInput').value;
-          const genSet = buildVariantQuestions(state.selectedSchool, term, authorScope, count, state.pendingMaterialFiles, customPrompt, manualText);
+          const files = state.pendingMaterialFiles || [];
+
+          if (!files.length && !manualText.trim()) {
+            showToast('자료를 업로드하거나 원본 지문을 직접 입력해 주세요.', 'warn');
+            return;
+          }
+
+          const origLabel = btn.textContent;
+          const mode = getAiMode();
+          let genSet = null;
+          btn.disabled = true;
+
+          try {
+            if (mode !== 'none') {
+              btn.textContent = 'Gemini AI가 업로드 자료 기반 변형문제 생성 중...';
+              const weights = getAggregatedWeights(state.schools[state.selectedSchool]);
+              genSet = await generateVariantsWithAi({
+                schoolName: state.selectedSchool,
+                term,
+                category: state.materialCategory || '교과서',
+                authorScope,
+                count,
+                files,
+                customPrompt,
+                manualText,
+                weights,
+              });
+              showToast(`${genSet.jobId} · AI(${genSet.model}) 변형문제 ${genSet.questions.length}문항 생성 완료!`, 'success');
+            } else {
+              genSet = buildVariantQuestions(state.selectedSchool, term, authorScope, count, files, customPrompt, manualText);
+              showToast('AI 미연결 상태라 기본 원문 추출 결과만 표시했습니다. [Gemini AI 연결 설정]에서 키를 등록해 보세요.', 'warn');
+            }
+          } catch (aiErr) {
+            console.error('AI variant generation failed:', aiErr);
+            genSet = buildVariantQuestions(state.selectedSchool, term, authorScope, count, files, customPrompt, manualText);
+            showToast(`AI 생성 실패로 기본 추출만 표시: ${aiErr?.message || aiErr}`, 'warn');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origLabel;
+          }
+
           state.latestGeneratedSet = genSet;
           state.schools[state.selectedSchool].generatedSets.push(genSet);
           state.showAnswers = false;
           persistState();
           syncMirrorVariantJob(genSet);
           renderGeneratedVariants();
-          showToast(`${genSet.jobId} · 변형문제 ${count}문항 생성 및 미러 저장 완료!`, 'success');
         });
 
         document.getElementById('toggleAnswersBtn').addEventListener('click', () => { state.showAnswers = !state.showAnswers; renderGeneratedVariants(); });
@@ -1153,6 +1593,7 @@
       }
 
       restoreState();
+      refreshAiUi();
       bindEvents();
       renderAll();
       initCloudSync();
