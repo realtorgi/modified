@@ -524,6 +524,58 @@
         toastTimer = setTimeout(() => banner.classList.add('hidden'), 4000);
       }
 
+      // [자동 보고] 변형문제 초안(DRAFT_READY) 저장 성공 → 공용 보고 통로(company_events)로 상세 이벤트 전송
+      async function sendVariantDraftEvent(generatedSet, mirrorPayload) {
+        try {
+          if (!db || !currentUser) return;
+          const gs = generatedSet || {};
+          const mp = mirrorPayload || {};
+          const schoolName = gs.schoolName || mp.schoolName || '학교 미지정';
+          const grade = gs.grade || mp.grade || '학년 미지정';
+          const term = gs.term || mp.term || '시험범위 미지정';
+          const qList = Array.isArray(gs.questions) ? gs.questions : [];
+          const jobId = gs.jobId || mp.jobId || state.currentJobId || '';
+          const count = qList.length;
+          const typeCounts = {};
+          qList.forEach((q) => { const t = (q && q.type ? String(q.type) : '기타').trim() || '기타'; typeCounts[t] = (typeCounts[t] || 0) + 1; });
+          const typeSummary = Object.keys(typeCounts).map((k) => `${k} ${typeCounts[k]}`).join(' · ');
+          const details = [
+            `· 학교/학년: ${schoolName} ${grade}`,
+            `· 시험범위: ${term}`,
+            `· 문항 수: ${count}문항${typeSummary ? ` (${typeSummary})` : ''}`,
+            `· 작업번호(jobId): ${jobId}`,
+            `· 상태: DRAFT_READY (초안 준비 완료 · 포털 보관함에서 미리보기/승인 대기)`
+          ].join('\n');
+          const meta = [
+            { key: '학교', value: schoolName },
+            { key: '학년', value: grade },
+            { key: '시험범위', value: term },
+            { key: '문항 수', value: `${count}문항` },
+            { key: 'jobId', value: jobId },
+            { key: '상태', value: 'DRAFT_READY (승인 대기)' }
+          ];
+          const eventRef = doc(collection(db, 'artifacts', 'sea-portal-default', 'public', 'data', 'company_events'));
+          await setDoc(eventRef, {
+            dept: 'modified',
+            manager: '수진 매니저',
+            action: 'DRAFT_READY',
+            title: `변형문제 초안 준비 완료 — ${schoolName} ${grade} ${term} ${count}문항`,
+            summary: `${schoolName} ${grade} ${term} 변형문제 ${count}문항 초안이 생성되어 승인 대기 중입니다. (jobId ${jobId})`,
+            details,
+            meta,
+            status: 'DRAFT_READY',
+            actionUrl: 'https://realtorgi.github.io/modified/',
+            source: 'modified',
+            jobId,
+            questionCount: count,
+            createdAt: Date.now()
+          });
+        } catch (hookErr) {
+          // 자동 보고 실패는 절대 원래 저장을 막지 않습니다.
+          console.warn('company_events 자동 보고 전송 실패(원래 저장은 정상):', hookErr && (hookErr.code || hookErr.message));
+        }
+      }
+
       async function syncMirrorVariantJob(generatedSet) {
         if (!generatedSet) return;
         const jobId = generatedSet.jobId || state.currentJobId || generateJobId(generatedSet.schoolName);
@@ -569,6 +621,7 @@
             }
             await setDoc(mirrorDocRef, mirrorPayload, { merge: true });
             updateSaveBadge(`미러 동기화됨 (${jobId})`, true);
+            await sendVariantDraftEvent(generatedSet, mirrorPayload);
           } catch {
             updateSaveBadge(`로컬 안전 저장됨 (${jobId})`, true);
           }
