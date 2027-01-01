@@ -545,11 +545,29 @@
         if (db && currentUser) {
           try {
             const mirrorDocRef = doc(db, 'artifacts', 'sea-portal-default', 'public', 'data', 'mirror', 'variant_jobs');
-            await setDoc(mirrorDocRef, {
-              latestJobId: jobId, school: generatedSet.schoolName, grade, term: generatedSet.term,
-              status: 'DRAFT_READY', questionCount: generatedSet.questions.length, updatedAt: Date.now(),
-              summary: `${generatedSet.schoolName} ${grade} ${generatedSet.term} 변형 ${generatedSet.questions.length}문항 초안 준비 완료`,
-            }, { merge: true });
+            const qList = Array.isArray(generatedSet.questions) ? generatedSet.questions : [];
+            const mirrorPayload = {
+              latestJobId: jobId, jobId,
+              school: generatedSet.schoolName, schoolName: generatedSet.schoolName,
+              grade, term: generatedSet.term,
+              status: 'DRAFT_READY', questionCount: qList.length, updatedAt: Date.now(),
+              summary: `${generatedSet.schoolName} ${grade} ${generatedSet.term} 변형 ${qList.length}문항 초안 준비 완료`,
+            };
+            if (qList.length > 0) {
+              // Firestore 단일 문서 1MB 제한 보호: 800KB 이하일 때만 문제 본문(questions)을 함께 저장
+              let payloadBytes = -1;
+              try {
+                payloadBytes = new TextEncoder().encode(JSON.stringify({ ...mirrorPayload, questions: qList })).length;
+              } catch (sizeErr) {
+                payloadBytes = -1;
+              }
+              if (payloadBytes >= 0 && payloadBytes <= 800 * 1024) {
+                mirrorPayload.questions = qList;
+              } else {
+                console.warn(`[variant mirror] questions payload too large (${payloadBytes} bytes) for Firestore 1MB limit; saving metadata only for ${jobId}`);
+              }
+            }
+            await setDoc(mirrorDocRef, mirrorPayload, { merge: true });
             updateSaveBadge(`미러 동기화됨 (${jobId})`, true);
           } catch {
             updateSaveBadge(`로컬 안전 저장됨 (${jobId})`, true);
